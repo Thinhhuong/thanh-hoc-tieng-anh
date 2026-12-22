@@ -1,9 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Mỗi người chỉ đọc và ghi được tiến độ của chính mình.
     match /users/{uid} {
+      // Mỗi người chỉ đọc và ghi được tiến độ của chính mình.
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      // Admin (cô giáo) được xem tiến độ của tất cả học viên, nhưng không sửa.
+      allow read: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['thinhhuong0116@gmail.com', 'vothingochuong101@gmail.com'];
     }
   }
 }

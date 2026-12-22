@@ -28,5 +28,9 @@ Mỗi người đăng nhập bằng tài khoản Google (Gmail) của mình, nê
 6. Bấm bánh răng **Project settings** → kéo xuống *Your apps* → bấm biểu tượng **</>** (Web) → đặt tên → **Register app** → copy đoạn `firebaseConfig = { ... }`.
 7. Dán đoạn đó vào `firebase-config.js` (thay `null`), hoặc gửi cho Claude để Claude cập nhật giúp.
 
+## Trang quản lý (admin)
+Đăng nhập bằng email admin sẽ thấy nút **Quản lý** ở đầu trang: danh sách học viên, chuỗi ngày, điểm danh hôm nay, số phút học, điểm từng bài tập về nhà và lịch điểm danh 5 tuần.
+Danh sách email admin nằm ở 2 chỗ, phải sửa cả hai: biến `ADMINS` trong `index.html` và luật trong `firestore.rules` (dán lại vào Firestore → Rules → Publish).
+
 ## Thêm bài học mới
 Thêm một phần tử vào cuối mảng `LESSONS` trong `index.html` (cùng cấu trúc các bài có sẵn: `vocab`, `nv` từ mới, `grammar`, `g` mẫu ngữ pháp để tự sinh bài tập, `ex` bài tập soạn sẵn). 10 bài tập về nhà của mỗi buổi được tạo tự động từ các phần này.

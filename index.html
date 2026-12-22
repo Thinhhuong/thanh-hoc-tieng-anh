@@ -58,6 +58,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <div class="bar">
    <h1>Thanh học tiếng Anh</h1>
    <span class="chip" id="hi" hidden></span>
+   <button class="chip" id="adm" hidden style="min-height:36px">Quản lý</button>
    <button class="chip" id="out" hidden style="min-height:36px">Đăng xuất</button>
    <span class="chip" title="Chuỗi ngày học"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F2C14E" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg><span id="streak">0</span> ngày</span>
    <span class="chip" title="Điểm kinh nghiệm">⭐ <span id="xp">0</span> XP</span>
@@ -171,8 +172,25 @@ main{padding:22px 0 60px}
 .cf{position:fixed;top:-20px;width:10px;height:16px;z-index:9;animation:fall 2.6s linear forwards;border-radius:2px}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .gate{max-width:560px;margin:30px auto;text-align:center;background:var(--soft);border-radius:24px;padding:28px 22px}.gate h2{font-size:30px;color:var(--pinkd);margin-bottom:10px}.gate ol{text-align:start;padding-inline-start:22px}.gate a{color:var(--pinkd);font-weight:800}.gbtn{display:inline-flex;align-items:center;gap:10px;margin:14px 0}.gbtn svg{width:22px;height:22px;background:#fff;border-radius:50%;padding:2px}
-body.locked .hero,body.locked .week,body.locked .bar .chip{display:none!important}
+body.adminv .hero,body.adminv .week,body.locked .hero,body.locked .week,body.locked .bar .chip{display:none!important}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 30px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--soft);border-radius:18px;padding:14px 16px}.kpi b{display:block;font:800 32px/1.1 "Be Vietnam Pro",sans-serif;color:var(--pinkd)}.kpi span{font-size:14px;color:var(--mute);font-weight:700}
+.ulist{display:grid;gap:10px}
+.urow{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;align-items:center;text-align:start;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;box-shadow:0 3px 0 var(--line)}
+.urow:hover{border-color:var(--pink)}
+.urow b{display:block}.urow small{color:var(--mute);font-size:13px;display:block;overflow-wrap:anywhere}
+.urow .v,.urow .l{display:block}.urow .v{font:800 20px/1.1 "Be Vietnam Pro",sans-serif}.urow .l{font-size:12px;color:var(--mute);font-weight:700}
+@media(max-width:700px){.urow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.urow>:first-child{grid-column:1/-1}}
+.dots{display:flex;gap:3px;margin-top:4px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ok)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:520px}
+.cal div{border-radius:10px;background:var(--soft);padding:6px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);min-height:48px}
+.cal div.on{background:var(--ok);color:#fff}.cal div b{display:block;font-size:14px;color:inherit}
+.lrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.lrow{grid-template-columns:minmax(0,1fr)}}
+.cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cells i{font-style:normal;border-radius:8px;padding:6px 0;text-align:center;font-size:12px;font-weight:800;background:var(--soft);color:var(--mute)}
+.cells i.ok{background:var(--ok);color:#fff}.cells i.mid{background:var(--sun);color:#4a3000}.cells i.low{background:var(--bad);color:#fff}
 </style>
 <footer>Đăng nhập bằng Google: mỗi tài khoản có tiến độ, chuỗi ngày và điểm danh riêng. Nội dung lấy từ giáo án “Lộ trình học Tiếng Anh”.</footer>
 
@@ -317,7 +335,8 @@ const YES=["Giỏi quá Thanh ơi!","Great job, Thanh!","Chính xác!","Excellen
 const NO=["Gần đúng rồi, mình xem lại nhé!","Không sao, sai để nhớ lâu hơn!","Keep trying, Thanh!","Lần sau chắc chắn đúng!"];
 
 /* ======== Lưu tiến độ ======== */
-let NAME="bạn";const N=t=>String(t).replace(/Thanh/g,NAME);
+let NAME="bạn",ME={name:"",email:""},FS=null,IS_ADMIN=false;
+const ADMINS=["thinhhuong0116@gmail.com","vothingochuong101@gmail.com"];const N=t=>String(t).replace(/Thanh/g,NAME);
 const today=()=>dkey(new Date());
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fresh=()=>({goal:10,xp:0,days:{},learned:{},best:{}});
@@ -327,7 +346,7 @@ function merge(a,b){const o={goal:b.goal||a.goal||10,xp:Math.max(a.xp||0,b.xp||0
  for(const k in b.days||{}){const x=o.days[k]||{},y=b.days[k];o.days[k]={sec:Math.max(x.sec||0,y.sec||0),xp:Math.max(x.xp||0,y.xp||0),in:!!(x.in||y.in),goal:!!(x.goal||y.goal)}}
  for(const k in b.learned||{})o.learned[k]=[...new Set([...(o.learned[k]||[]),...b.learned[k]])];
  for(const k in b.best||{})o.best[k]=Math.max(o.best[k]||0,b.best[k]);return o}
-async function flush(){if(writing||!dirty||!DB||!ready)return;writing=true;dirty=false;try{await DB.doc(dpath()).set(JSON.parse(JSON.stringify(S)))}catch(e){}writing=false;if(dirty)flush()}
+async function flush(){if(writing||!dirty||!DB||!ready)return;writing=true;dirty=false;try{await DB.doc(dpath()).set({...JSON.parse(JSON.stringify(S)),name:ME.name,email:ME.email,updated:Date.now()})}catch(e){}writing=false;if(dirty)flush()}
 const save=()=>{if(!UID)return;try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,1500)};
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
 const D=()=>S.days[today()]||(S.days[today()]={sec:0,xp:0,in:false,goal:false});
@@ -353,7 +372,8 @@ function confetti(){const c=["#A51C1F","#F2C14E","#0ca678","#F4E6E6","#e8686b"];
 function party(title,msg){confetti();const o=document.createElement("div");o.className="party";o.innerHTML=`<div><h2>${esc(N(title))}</h2><p>${esc(N(msg))}</p><button class="btn">Yay!</button></div>`;o.querySelector("button").onclick=()=>o.remove();document.body.append(o)}
 
 /* ======== Đầu trang: chuỗi ngày, mục tiêu, câu động lực ======== */
-function streak(){let n=0;const d=new Date();if(!(S.days[dkey(d)]||{}).in)d.setDate(d.getDate()-1);while((S.days[dkey(d)]||{}).in){n++;d.setDate(d.getDate()-1)}return n}
+function streakOf(st){const D=st.days||{};let n=0;const d=new Date();if(!(D[dkey(d)]||{}).in)d.setDate(d.getDate()-1);while((D[dkey(d)]||{}).in){n++;d.setDate(d.getDate()-1)}return n}
+function streak(){return streakOf(S)}
 function addXP(n){S.xp+=n;D().xp+=n;save();head()}
 function checkIn(auto){const d=D();if(d.in){if(!auto)toast("Hôm nay Thanh điểm danh rồi nè!");return}d.in=true;S.xp+=5;d.xp+=5;save();head();party(`🔥 ${streak()} ngày liên tiếp!`,auto?"Hoàn thành mục tiêu hôm nay rồi! Điểm danh tự động, +5 XP.":"Điểm danh thành công, +5 XP. Giờ học một chút nhé!")}
 let qi=0;
@@ -557,7 +577,41 @@ function match(vs){
  app.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{app.querySelectorAll("[data-m]").forEach(y=>y.classList.remove("sel"));x.classList.add("sel");b=x.dataset.m;test()});
 }
 
-function render(){view.v==="lesson"?lesson():home()}
+function render(){document.body.classList.toggle("adminv",/^a/.test(view.v)&&IS_ADMIN);view.v==="admin"&&IS_ADMIN?admin():view.v==="auser"&&IS_ADMIN?auser():view.v==="lesson"?lesson():home()}
+$("adm").onclick=()=>go({v:"admin"});
+
+/* ======== Trang quản lý (chỉ admin) ======== */
+let USERS=[];
+const mins=sec=>Math.round((sec||0)/60);
+const ago=t=>{if(!t)return"Chưa có";const d=new Date(t),n=new Date(),days=Math.round((new Date(n.toDateString())-new Date(d.toDateString()))/864e5),hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");return days<=0?"Hôm nay "+hm:days===1?"Hôm qua "+hm:days+" ngày trước"};
+function stats(u){const D=u.days||{},t=D[today()]||{},b=u.best||{};let done=0,sum=0;for(const k in b){if(k.includes("#")){done++;sum+=b[k]}}
+ let wk=0;const dots=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const on=!!(D[dkey(x)]||{}).in;if(on)wk++;dots.push(on)}
+ return{streak:streakOf(u),todayIn:!!t.in,todayMin:mins(t.sec),xp:u.xp||0,totalMin:mins(Object.values(D).reduce((a,x)=>a+(x.sec||0),0)),daysIn:Object.values(D).filter(x=>x.in).length,done,avg:done?Math.round(sum/done*100):0,wk,dots}}
+async function admin(){
+ app.innerHTML=`<div class="lhead"><button class="back" id="bk">← Về trang học</button><h2>Quản lý học viên</h2><button class="btn ghost" id="rf">Tải lại</button></div><p class="tip" id="ast">Đang tải danh sách…</p><div id="alist"></div>`;
+ $("bk").onclick=()=>go({v:"home"});$("rf").onclick=()=>admin();
+ try{const q=await FS.collection("users").get();USERS=q.docs.map(d=>({id:d.id,...d.data()}))}catch(e){$("ast").textContent="Không tải được dữ liệu ("+(e.code||e.message)+"). Kiểm tra lại luật Firestore cho admin.";return}
+ USERS.sort((a,b)=>(b.updated||0)-(a.updated||0));
+ const st=USERS.map(stats),total=LESSONS.length*10;
+ $("ast").textContent=`${USERS.length} học viên. Bấm vào một người để xem chi tiết.`;
+ $("alist").innerHTML=`<div class="kpis"><div class="kpi"><b>${USERS.length}</b><span>Học viên</span></div><div class="kpi"><b>${st.filter(x=>x.todayIn).length}</b><span>Đã điểm danh hôm nay</span></div><div class="kpi"><b>${st.filter(x=>x.wk>0).length}</b><span>Có học trong 7 ngày qua</span></div><div class="kpi"><b>${st.reduce((a,x)=>a+x.done,0)}</b><span>Bài tập đã làm</span></div></div>
+ <div class="ulist">${USERS.map((u,i)=>{const x=st[i];return`<button class="urow" data-u="${i}"><span><b>${esc(u.name||"(chưa có tên)")}</b><small>${esc(u.email||"")}</small><small>Hoạt động: ${esc(ago(u.updated))}</small></span>
+ <span><span class="v">${x.streak} ngày</span><span class="l">Chuỗi ngày · đã học ${x.daysIn} ngày</span><span class="dots">${x.dots.map(o=>`<i class="${o?"on":""}"></i>`).join("")}</span></span>
+ <span><span class="v" style="color:${x.todayIn?"var(--ok)":"var(--bad)"}">${x.todayIn?"✓ Có":"Chưa"}</span><span class="l">Điểm danh hôm nay · ${x.todayMin} phút</span></span>
+ <span><span class="v">${x.done}/${total}</span><span class="l">Bài tập về nhà · TB ${x.avg}%</span></span>
+ <span><span class="v">${x.xp}</span><span class="l">XP · ${x.totalMin} phút học</span></span></button>`}).join("")||'<p class="tip">Chưa có ai đăng nhập.</p>'}</div>`;
+ app.querySelectorAll(".urow").forEach(b=>b.onclick=()=>go({v:"auser",i:+b.dataset.u}));
+}
+function auser(){
+ const u=USERS[view.i];if(!u)return go({v:"admin"});const x=stats(u),D=u.days||{};
+ let cal="";const W=["CN","T2","T3","T4","T5","T6","T7"];for(let i=34;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const e=D[dkey(d)]||{};cal+=`<div class="${e.in?"on":""}" title="${dkey(d)}"><b>${d.getDate()}/${d.getMonth()+1}</b>${W[d.getDay()]}<br>${e.sec?mins(e.sec)+"′":""}</div>`}
+ const rows=LESSONS.map(L=>{const vs=vocabOf(L),l=((u.learned||{})[L.id]||[]).length;return`<div class="lrow"><div><b>${esc(L.n)}: ${esc(L.title)}</b><small style="display:block;color:var(--mute)">Từ vựng đã mở: ${l}/${vs.length}</small></div><div class="cells">${Array.from({length:10},(_,i)=>{const b=(u.best||{})[L.id+"#"+i];return b==null?`<i title="Bài ${i+1}: chưa làm">${i+1}</i>`:`<i class="${b>=.8?"ok":b>=.5?"mid":"low"}" title="Bài ${i+1}: ${Math.round(b*100)}%">${Math.round(b*100)}</i>`}).join("")}</div></div>`}).join("");
+ app.innerHTML=`<div class="lhead"><button class="back" id="bk">← Danh sách</button><h2>${esc(u.name||"(chưa có tên)")}</h2><span class="meta">${esc(u.email||"")} · Hoạt động: ${esc(ago(u.updated))}</span></div>
+ <div class="kpis"><div class="kpi"><b>${x.streak}</b><span>Chuỗi ngày hiện tại</span></div><div class="kpi"><b>${x.daysIn}</b><span>Tổng ngày đã điểm danh</span></div><div class="kpi"><b>${x.totalMin}</b><span>Tổng phút học</span></div><div class="kpi"><b>${x.done}/${LESSONS.length*10}</b><span>Bài tập về nhà · TB ${x.avg}%</span></div><div class="kpi"><b>${x.xp}</b><span>XP · mục tiêu ${u.goal||10} phút/ngày</span></div></div>
+ <h2 class="sec">Điểm danh 5 tuần gần nhất</h2><p class="tip">Ô xanh là ngày đã điểm danh, số ′ là phút học trong ngày.</p><div class="cal">${cal}</div>
+ <h2 class="sec" style="margin-top:24px">Kết quả từng buổi học</h2><p class="tip">Mỗi ô là một bài tập về nhà (điểm cao nhất %). Xanh ≥ 80%, vàng 50–79%, cam dưới 50%, xám là chưa làm.</p>${rows}`;
+ $("bk").onclick=()=>go({v:"admin"});
+}
 const GICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
 let AUTH=null;
 function gate(){document.body.classList.add("locked");$("hi").hidden=$("out").hidden=true;
@@ -567,14 +621,14 @@ function gate(){document.body.classList.add("locked");$("hi").hidden=$("out").hi
 function boot(){
  const cfg=window.FIREBASE_CONFIG;
  if(!cfg||!window.firebase){app.innerHTML='<div class="gate"><h2>Web chưa được cấu hình</h2><p>Chủ web cần điền cấu hình Firebase vào file firebase-config.js (xem hướng dẫn trong README).</p></div>';return}
- firebase.initializeApp(cfg);AUTH=firebase.auth();const fs=firebase.firestore();
+ firebase.initializeApp(cfg);AUTH=firebase.auth();const fs=firebase.firestore();FS=fs;
  DB={doc:p=>fs.doc(p)};
  app.innerHTML='<div class="gate"><h2>Đang kiểm tra tài khoản…</h2></div>';
  AUTH.getRedirectResult().catch(e=>toast("Chưa đăng nhập được: "+(e.code||e.message)));
  $("out").onclick=async()=>{await flush();await AUTH.signOut()};
  AUTH.onAuthStateChanged(async u=>{
-  if(!u){UID=null;ready=false;S=fresh();NAME="bạn";return gate()}
-  UID=u.uid;ready=false;S=fresh();
+  if(!u){$("adm").hidden=true;IS_ADMIN=false;UID=null;ready=false;S=fresh();NAME="bạn";return gate()}
+  UID=u.uid;ready=false;S=fresh();ME={name:u.displayName||"",email:(u.email||"").toLowerCase()};IS_ADMIN=ADMINS.includes(ME.email);$("adm").hidden=!IS_ADMIN;
   NAME=(u.displayName||"").trim().split(/\s+/).pop()||"bạn";
   $("hi").textContent="Chào "+NAME+"!";$("hi").hidden=$("out").hidden=false;
   try{const l=JSON.parse(localStorage.getItem(lkey())||"null");if(l)S=merge(fresh(),l)}catch(e){}
