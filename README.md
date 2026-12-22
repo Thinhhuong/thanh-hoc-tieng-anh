@@ -1,2 +1,32 @@
-# thanh-hoc-tieng-anh
-Web học tiếng Anh hằng ngày: từ vựng, trò chơi, 10 bài tập mỗi buổi, điểm danh theo tài khoản Google
+# Thanh học tiếng Anh
+
+Web học tiếng Anh hằng ngày kiểu Duolingo: từ vựng bấm để nghe phát âm, trò chơi, 10 bài tập về nhà (mỗi bài khoảng 10 câu) cho mỗi buổi học, mục tiêu phút mỗi ngày, chuỗi ngày học và điểm danh.
+
+Mỗi người đăng nhập bằng tài khoản Google (Gmail) của mình, nên tiến độ và điểm danh không bị trùng với người khác. Tiến độ được lưu trên Firebase, học trên máy nào cũng giữ nguyên.
+
+## Các file
+
+| File | Dùng để |
+|---|---|
+| `index.html` | Toàn bộ web. Nội dung bài học nằm trong mảng `LESSONS` |
+| `firebase-config.js` | Cấu hình Firebase (đăng nhập và lưu tiến độ) |
+| `firestore.rules` | Luật bảo mật: mỗi người chỉ đọc/ghi dữ liệu của mình |
+
+## Cài đặt lần đầu (khoảng 10 phút)
+
+### 1. Bật GitHub Pages
+1. Vào **Settings → General → Danger Zone → Change visibility** → chọn **Public**. (GitHub Pages miễn phí chỉ chạy với repo công khai.)
+2. Vào **Settings → Pages** → mục *Build and deployment* chọn **Deploy from a branch**, branch **main**, thư mục **/ (root)** → **Save**.
+3. Sau 1–2 phút, web có ở: `https://thinhhuong.github.io/thanh-hoc-tieng-anh/`
+
+### 2. Tạo Firebase (miễn phí)
+1. Vào https://console.firebase.google.com → **Create a project** (ví dụ tên `thanh-hoc-tieng-anh`). Có thể tắt Google Analytics.
+2. **Build → Authentication → Get started** → tab **Sign-in method** → chọn **Google** → bật **Enable** → chọn email hỗ trợ → **Save**.
+3. **Authentication → Settings → Authorized domains → Add domain** → thêm `thinhhuong.github.io`.
+4. **Build → Firestore Database → Create database** → chọn vùng `asia-southeast1 (Singapore)` → **Start in production mode**.
+5. Trong Firestore, mở tab **Rules**, xoá hết rồi dán nội dung file `firestore.rules` → **Publish**.
+6. Bấm bánh răng **Project settings** → kéo xuống *Your apps* → bấm biểu tượng **</>** (Web) → đặt tên → **Register app** → copy đoạn `firebaseConfig = { ... }`.
+7. Dán đoạn đó vào `firebase-config.js` (thay `null`), hoặc gửi cho Claude để Claude cập nhật giúp.
+
+## Thêm bài học mới
+Thêm một phần tử vào cuối mảng `LESSONS` trong `index.html` (cùng cấu trúc các bài có sẵn: `vocab`, `nv` từ mới, `grammar`, `g` mẫu ngữ pháp để tự sinh bài tập, `ex` bài tập soạn sẵn). 10 bài tập về nhà của mỗi buổi được tạo tự động từ các phần này.

@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thanh học tiếng Anh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1112);--card:light-dark(#fff,#291a1b);--soft:light-dark(#F4E6E6,#3a2324);--ink:light-dark(#2a1414,#f7ecec);--mute:light-dark(#7a5c5c,#c9aeae);--line:light-dark(#ecd3d3,#4f3233);--pink:#A51C1F;--pinkd:light-dark(#A51C1F,#ff9b9d);--sun:#F2C14E;--ok:#0ca678;--okbg:light-dark(#e6fcf5,#123a2f);--bad:#e8590c;--badbg:light-dark(#fff4e6,#3d2513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Be Vietnam Pro",sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.btn{background:var(--pink);color:#fff;font-weight:800;border-radius:16px;padding:12px 22px;box-shadow:0 4px 0 #6e1215;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6e1215}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:var(--soft);color:var(--pinkd);box-shadow:0 4px 0 var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+</head>
+<body class="locked">
+
+<style>
+.top{background:var(--pink);color:#fff;padding:18px 0 26px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar h1{font-size:clamp(28px,6vw,44px);flex:1 1 auto}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#ffffff26;border-radius:999px;padding:6px 12px;font-weight:800}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:18px;align-items:stretch}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.ringbox{background:#ffffff1f;border-radius:24px;padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ring{width:132px;height:132px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:800 26px/1 "Be Vietnam Pro",sans-serif;}
+.ring small{display:block;font:700 13px "Be Vietnam Pro",sans-serif;opacity:.9}
+.goalpick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.goalpick button{background:#ffffff26;border-radius:12px;padding:4px 12px;font-weight:800;min-height:38px;color:#fff}
+.goalpick button.on{background:var(--sun);color:#5c3b00}
+.quote{background:#F4E6E6;color:#5a0f11;border-radius:24px;padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.quote q{font:700 clamp(21px,3.4vw,28px)/1.2 "Be Vietnam Pro",sans-serif;quotes:"“" "”"}
+.quote p{margin:0;font-size:15px}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qrow button{background:#A51C1F14;color:#5a0f11;border-radius:12px;padding:4px 12px;font-weight:800}
+.week{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.day{width:38px;text-align:center;font-size:12px;font-weight:800}
+.day i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 2px;border-radius:50%;background:#ffffff26;font-style:normal}
+.day.on i{background:var(--sun);color:#5c3b00}.day.today i{outline:2px solid #fff}
+.checkin{margin-inline-start:auto;background:#fff;color:var(--pink);box-shadow:0 4px 0 #6e1215}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="bar">
+   <h1>Thanh học tiếng Anh</h1>
+   <span class="chip" id="hi" hidden></span>
+   <button class="chip" id="out" hidden style="min-height:36px">Đăng xuất</button>
+   <span class="chip" title="Chuỗi ngày học"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F2C14E" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg><span id="streak">0</span> ngày</span>
+   <span class="chip" title="Điểm kinh nghiệm">⭐ <span id="xp">0</span> XP</span>
+  </div>
+  <div class="hero">
+   <div class="ringbox">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff33" stroke-width="14"/><circle id="ringc" cx="60" cy="60" r="50" fill="none" stroke="#F2C14E" stroke-width="14" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" style="transition:stroke-dashoffset .6s"/></svg><b><span><span id="mins">0</span><small id="ofgoal">/ 10 phút</small></span></b></div>
+    <div>
+     <h2 style="font-size:24px">Mục tiêu hôm nay</h2>
+     <div id="goalmsg" style="font-weight:700;opacity:.95">Học một chút mỗi ngày nhé!</div>
+     <div class="goalpick" id="goalpick"></div>
+    </div>
+   </div>
+   <div class="quote">
+    <q id="qen"></q>
+    <p id="qvi"></p>
+    <div class="qrow"><button id="qsay">🔊 Nghe</button><button id="qnext">Câu khác</button></div>
+   </div>
+  </div>
+  <div class="week" id="week"></div>
+ </div>
+</header>
+
+<style>
+main{padding:22px 0 60px}
+.daily{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:24px;padding:18px 20px;margin-bottom:26px}
+.daily h2{font-size:26px}.daily p{margin:2px 0 0;color:var(--mute)}
+.daily .btn{margin-inline-start:auto}
+.sec{font-size:28px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.lcard{text-align:start;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 var(--line)}
+.lcard:hover{border-color:var(--pink)}
+.lnum{font:800 14px "Be Vietnam Pro",sans-serif;color:var(--pinkd)}
+.lcard h3{font-size:23px}
+.lcard .vi{color:var(--mute);font-size:15px}
+.pbar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.meta{font-size:13px;color:var(--mute);font-weight:700}
+.back{color:var(--pinkd);font-weight:800;padding:0 4px}
+.lhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lhead h2{font-size:clamp(28px,5vw,40px);flex:1 1 auto}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+.tabs button{flex:none;border-radius:14px;padding:8px 16px;font-weight:800;background:var(--soft);color:var(--pinkd)}
+.tabs button.on{background:var(--pink);color:#fff}
+.tip{color:var(--mute);font-size:15px;margin:0 0 12px}
+</style>
+<main class="wrap" id="app"></main>
+
+<style>
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.vcard{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;text-align:start;display:block;width:100%}
+.vcard.done{border-color:var(--ok)}
+.vw{display:flex;align-items:center;gap:8px}
+.vw b{font:800 24px/1.1 "Be Vietnam Pro",sans-serif;color:var(--pinkd)}
+.ipa{color:var(--mute);font-size:14px}
+.new{background:var(--pink);color:#fff;font-size:12px;font-weight:800;border-radius:8px;padding:1px 8px}
+.vbody{display:none;margin-top:6px}.vcard.open .vbody{display:block}
+.vm{font-weight:800;font-size:18px}
+.ex{margin-top:8px;background:var(--soft);border-radius:14px;padding:8px 12px;display:flex;gap:8px;align-items:flex-start}
+.ex div{flex:1}.ex em{display:block;color:var(--mute);font-style:normal;font-size:14px}
+.say{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center}
+.say svg{width:20px;height:20px}
+.gcard{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.gcard h3{font-size:22px;margin-bottom:8px}
+.gline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.formula{font-weight:800;background:var(--soft);border-radius:12px;padding:6px 12px;color:var(--pinkd)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.game{background:var(--soft);border-radius:20px;padding:18px;text-align:start;display:flex;flex-direction:column;gap:4px}
+.game b{font:800 22px "Be Vietnam Pro",sans-serif;color:var(--pinkd)}.game span{color:var(--mute);font-size:15px}
+.read p{margin:0 0 10px}
+.sets{display:grid;gap:10px}
+.set{display:flex;align-items:center;gap:14px;text-align:start;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;box-shadow:0 3px 0 var(--line)}
+.set:hover{border-color:var(--pink)}
+.sn{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:#fff;font-weight:800}
+.st{flex:1}.st b{display:block;font-size:17px}.st small{color:var(--mute);font-size:14px}
+.sc{flex:none;font-weight:800;font-size:14px;color:var(--mute)}.sc.ok{color:var(--ok)}
+.sent{display:inline;border-radius:8px;padding:2px 3px;cursor:pointer;min-height:0}
+.sent:hover,.sent.on{background:var(--soft);color:var(--pinkd);font-weight:700}
+</style>
+
+<style>
+.quiz{max-width:680px;margin:0 auto}
+.qtop{display:flex;gap:12px;align-items:center}
+.qtop .pbar{flex:1;height:16px;margin:0}
+.x{font-size:26px;color:var(--mute);width:44px}
+.qp{font:700 15px "Be Vietnam Pro",sans-serif;color:var(--mute);margin:22px 0 6px}
+.qq{font:800 clamp(24px,4.5vw,32px)/1.2 "Be Vietnam Pro",sans-serif;margin:0 0 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qvi{font-size:18px;font-weight:700;margin:-8px 0 14px;color:var(--mute)}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);border-radius:16px;padding:12px 16px;text-align:start;font-weight:800;font-size:18px;background:var(--card);box-shadow:0 3px 0 var(--line)}
+.opt.sel{border-color:var(--pink);background:var(--soft)}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.inp{width:100%;font:700 20px "Be Vietnam Pro",sans-serif;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.tans{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:14px}
+.tbank{display:flex;flex-wrap:wrap;gap:8px}
+.tile{border:2px solid var(--line);border-radius:12px;padding:6px 14px;font-weight:800;font-size:18px;background:var(--card);box-shadow:0 3px 0 var(--line)}
+.tile.used{visibility:hidden}
+.foot{position:sticky;bottom:0;margin-top:24px;padding:14px 16px;border-radius:20px 20px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg)}
+.foot.good{background:var(--okbg)}.foot.bad{background:var(--badbg)}
+.fb{flex:1 1 220px;font-weight:800}.fb small{display:block;font-weight:600}
+.foot.good .fb{color:var(--ok)}.foot.bad .fb{color:var(--bad)}
+.foot .btn{margin-inline-start:auto;min-width:150px}
+.fin{text-align:center;padding:30px 0}
+.fin h2{font-size:42px;color:var(--pinkd)}
+.big{font:800 64px/1 "Be Vietnam Pro",sans-serif;color:var(--ok);margin:14px 0}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mgrid .opt{text-align:center}.opt.gone{opacity:.25;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:700;z-index:9;max-width:90vw}
+.party{position:fixed;inset:0;display:grid;place-items:center;background:#0008;z-index:8;padding:16px}
+.party div{background:var(--card);border-radius:28px;padding:28px;text-align:center;max-width:420px}
+.party h2{font-size:36px;color:var(--pinkd)}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:9;animation:fall 2.6s linear forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.gate{max-width:560px;margin:30px auto;text-align:center;background:var(--soft);border-radius:24px;padding:28px 22px}.gate h2{font-size:30px;color:var(--pinkd);margin-bottom:10px}.gate ol{text-align:start;padding-inline-start:22px}.gate a{color:var(--pinkd);font-weight:800}.gbtn{display:inline-flex;align-items:center;gap:10px;margin:14px 0}.gbtn svg{width:22px;height:22px;background:#fff;border-radius:50%;padding:2px}
+body.locked .hero,body.locked .week,body.locked .bar .chip{display:none!important}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 30px}
+</style>
+<footer>Đăng nhập bằng Google: mỗi tài khoản có tiến độ, chuỗi ngày và điểm danh riêng. Nội dung lấy từ giáo án “Lộ trình học Tiếng Anh”.</footer>
+
+<script>
+{
+/* ======== NỘI DUNG BÀI HỌC — thêm bài mới vào cuối mảng này ======== */
+const LESSONS=[
+{id:"present-simple",n:"Nền tảng",title:"Present Simple",vi:"Thì hiện tại đơn & động từ",
+vocab:[
+["go","/ɡəʊ/","đi","I go to school every day.","Tôi đi học mỗi ngày."],
+["sleep","/sliːp/","ngủ","My cat sleeps on the sofa.","Con mèo của tôi ngủ trên ghế sofa."],
+["visit","/ˈvɪzɪt/","thăm","He visits his grandparents on weekends.","Anh ấy thăm ông bà vào cuối tuần."],
+["eat","/iːt/","ăn","My father eats breakfast with the family.","Bố tôi ăn sáng cùng gia đình."],
+["live","/lɪv/","sống","They live in a big city.","Họ sống ở một thành phố lớn."],
+["like","/laɪk/","thích","She likes reading books.","Cô ấy thích đọc sách."],
+["watch","/wɒtʃ/","xem","My grandmother watches TV in the evening.","Bà tôi xem ti vi vào buổi tối."],
+["work","/wɜːk/","làm việc","Does your father work on Saturdays?","Bố bạn có làm việc vào thứ Bảy không?"],
+["have","/hæv/","có (I, you, we, they)","I have two brothers.","Tôi có hai anh trai."],
+["has","/hæz/","có (he, she, it)","She has a pet dog.","Cô ấy có một chú chó cưng."]],
+grammar:[
+{h:"Thể khẳng định (+)",f:["I / We / You / They + V","He / She / It + V(s/es)"],ex:[["I go to school.","Tôi đi học."],["She goes to school.","Cô ấy đi học."]]},
+{h:"Thể phủ định (−)",f:["I / We / You / They + don't + V","He / She / It + doesn't + V"],ex:[["I don't like fish.","Tôi không thích cá."],["He doesn't like fish.","Anh ấy không thích cá."]]},
+{h:"Thể nghi vấn (?)",f:["Do + I / we / you / they + V?","Does + he / she / it + V?"],ex:[["Do you like tea?","Bạn có thích trà không?"],["Does she work in a hospital?","Cô ấy có làm ở bệnh viện không?"]]},
+{h:"Động từ To be: am / is / are",f:["I + am","He / She / It + is","We / You / They + are"],ex:[["I am a student.","Tôi là học sinh."],["She is beautiful.","Cô ấy thì xinh đẹp."],["They are at school.","Họ ở trường."]]},
+{h:"V1 – V2 – V3",f:["go – went – gone (đi)","sleep – slept – slept (ngủ)","visit – visited – visited (thăm)"],ex:[["She went to school.","Cô ấy đã đi học."],["They have gone to school.","Họ đã đi học rồi."]]},
+{h:"Các thì qua một câu",f:["Hiện tại đơn","Quá khứ đơn","Tương lai đơn","Hiện tại tiếp diễn","Hiện tại hoàn thành"],ex:[["She goes to school.","Hiện tại đơn"],["She went to school.","Quá khứ đơn"],["She will go to school.","Tương lai đơn"],["I am going to school.","Hiện tại tiếp diễn"],["They have gone to school.","Hiện tại hoàn thành"]]},
+{h:"Thành phần câu: S + V + N",f:["S = Subject (chủ ngữ)","V = Verb (động từ)","N = Noun (danh từ / tân ngữ)"],ex:[["My parents have two children.","S = My parents · V = have · N = two children"]]}],
+g:{"ps": [["go", "goes", "to school every day"], ["get up", "gets up", "at six o'clock"], ["watch", "watches", "TV in the evening"], ["study", "studies", "English every day"], ["eat", "eats", "breakfast at home"], ["like", "likes", "cats"], ["wash", "washes", "the dishes after dinner"], ["live", "lives", "in a big city"], ["work", "works", "on Saturdays"], ["sleep", "sleeps", "at ten o'clock"]], "be": ["at school", "happy", "at home", "in the dining room"]},
+nv:[["get up", "/ɡet ʌp/", "thức dậy", "I get up at six o'clock.", "Tôi thức dậy lúc sáu giờ."], ["brush", "/brʌʃ/", "chải, đánh (răng)", "She brushes her teeth every morning.", "Cô ấy đánh răng mỗi sáng."], ["wash", "/wɒʃ/", "rửa", "He washes his face before school.", "Anh ấy rửa mặt trước khi đi học."], ["study", "/ˈstʌdi/", "học", "I study English every day.", "Tôi học tiếng Anh mỗi ngày."]],
+ex:[{"t": "mcq", "q": "She ___ her teeth every morning.", "o": ["brush", "brushes"], "a": "brushes"}, {"t": "mcq", "q": "___ they study English every day?", "o": ["Do", "Does"], "a": "Do"}, {"t": "mcq", "q": "“get up” nghĩa là gì?", "o": ["thức dậy", "đi ngủ", "đi học", "rửa mặt"], "a": "thức dậy"}, {"t": "type", "q": "He ___ (wash) his face before school.", "a": ["washes"]}, {"t": "type", "q": "My brother ___ (not / study) on Sundays.", "a": ["does not study", "doesn't study"]}, {"t": "mcq", "q": "I ___ a student and she ___ my friend.", "o": ["am / is", "is / am", "are / is"], "a": "am / is"}, {"t": "fix", "q": "She don't get up early.", "a": "She doesn't get up early.", "o": ["She doesn't gets up early."]}, {"t": "order", "a": "I get up at six o'clock"}, {"t": "tr", "vi": "Tôi học tiếng Anh mỗi ngày.", "a": "I study English every day", "x": ["studies", "does", "go"]}, {"t": "listen", "a": "Does your mother wash the dishes?", "o": ["Do your mother wash the dishes?", "Does your mother washes the dishes?"]}]},
+
+{id:"family",n:"Chủ đề",title:"My Family",vi:"Gia đình",
+vocab:[
+["family","/ˈfæməli/","gia đình","My family is very important to me.","Gia đình rất quan trọng với tôi."],
+["father","/ˈfɑːðə/","bố","My father works as an engineer.","Bố tôi làm kỹ sư."],
+["mother","/ˈmʌðə/","mẹ","My mother is a teacher.","Mẹ tôi là giáo viên."],
+["parent","/ˈpeərənt/","phụ huynh (bố hoặc mẹ)","A good parent listens to the child.","Một phụ huynh tốt biết lắng nghe con."],
+["parents","/ˈpeərənts/","bố mẹ (cả hai)","My parents go to work by car.","Bố mẹ tôi đi làm bằng ô tô."],
+["brother","/ˈbrʌðə/","anh trai / em trai","Nam is my brother.","Nam là anh trai của tôi."],
+["sister","/ˈsɪstə/","chị gái / em gái","Lan is my sister.","Lan là chị gái của tôi."],
+["child","/tʃaɪld/","đứa con (1 đứa)","She has one child.","Cô ấy có một đứa con."],
+["children","/ˈtʃɪldrən/","các đứa con (nhiều đứa)","My parents have two children.","Bố mẹ tôi có hai người con."],
+["member","/ˈmembə/","thành viên","My family has six members.","Gia đình tôi có sáu thành viên."],
+["grandmother","/ˈɡrænmʌðə/","bà","My grandmother watches TV in the evening.","Bà tôi xem ti vi vào buổi tối."],
+["grandparents","/ˈɡrænpeərənts/","ông bà","He visits his grandparents on weekends.","Anh ấy thăm ông bà vào cuối tuần."]],
+grammar:[
+{h:"have hay has?",f:["I / You / We / They + have","He / She / It + has","My family (1 gia đình) + has"],ex:[["My family has six members.","Gia đình tôi có sáu thành viên."],["My parents have two children.","Bố mẹ tôi có hai người con."],["She has a younger brother.","Cô ấy có một em trai."]]},
+{h:"Giới thiệu gia đình",f:["My family has + số + members.","They are my ...","X is my brother / sister."],ex:[["My family has six members.","Gia đình tôi có sáu người."],["They are my father, my mother, two brothers, my sister, and me.","Đó là bố, mẹ, hai anh trai, chị gái và tôi."],["Nam is my brother, Lan is my sister.","Nam là anh trai, Lan là chị gái tôi."]]}],
+read:{h:"My Family",s:[
+["My family is very important to me.","Gia đình rất quan trọng với tôi."],
+["My father works as an engineer, and my mother is a teacher.","Bố tôi là kỹ sư, còn mẹ tôi là giáo viên."],
+["My brother loves sports, while my sister reads books every day.","Anh tôi mê thể thao, còn chị tôi đọc sách mỗi ngày."],
+["We have a small dog named Max.","Nhà tôi có một chú chó nhỏ tên Max."],
+["Every weekend, our family goes to the park together, and everyone has a wonderful time.","Cuối tuần nào cả nhà cũng đi công viên, và ai cũng rất vui."]]},
+g:{"have": ["two brothers", "a big family", "a pet dog", "three cousins", "a new bicycle", "a small house"], "ps": [["live", "lives", "in Da Nang"], ["cook", "cooks", "dinner every day"], ["help", "helps", "with the housework"], ["go", "goes", "to work by car"], ["love", "loves", "the baby"], ["visit", "visits", "the grandparents on Sundays"]]},
+nv:[["uncle", "/ˈʌŋkl/", "chú, bác, cậu", "My uncle lives in Da Nang.", "Chú tôi sống ở Đà Nẵng."], ["aunt", "/ɑːnt/", "cô, dì", "My aunt is a nurse.", "Dì tôi là y tá."], ["cousin", "/ˈkʌzn/", "anh chị em họ", "I have three cousins.", "Tôi có ba người anh chị em họ."], ["baby", "/ˈbeɪbi/", "em bé", "The baby sleeps a lot.", "Em bé ngủ rất nhiều."]],
+ex:[{"t": "mcq", "q": "My family ___ five members.", "o": ["have", "has"], "a": "has"}, {"t": "mcq", "q": "“cousin” nghĩa là gì?", "o": ["anh chị em họ", "cô, dì", "chú, bác", "em bé"], "a": "anh chị em họ"}, {"t": "type", "q": "My aunt ___ (work) in a hospital.", "a": ["works"]}, {"t": "type", "q": "My parents ___ (have) two children.", "a": ["have"]}, {"t": "mcq", "q": "___ your uncle live in Da Nang?", "o": ["Do", "Does"], "a": "Does"}, {"t": "fix", "q": "I has three cousins.", "a": "I have three cousins.", "o": ["I haves three cousins."]}, {"t": "order", "a": "My aunt is a nurse"}, {"t": "tr", "vi": "Gia đình tôi có năm thành viên.", "a": "My family has five members", "x": ["have", "member", "is"]}, {"t": "tr", "vi": "Bố mẹ tôi không sống ở thành phố lớn.", "a": "My parents do not live in a big city", "x": ["does", "lives", "small"]}, {"t": "listen", "a": "The baby sleeps a lot.", "o": ["The baby sleep a lot.", "The babies sleeps a lot."]}]},
+
+{id:"park",n:"Bài 1",title:"In the Park",vi:"Ở công viên",
+vocab:[
+["park","/pɑːk/","công viên","We watched the joggers in the park.","Chúng tôi xem mọi người chạy bộ trong công viên."],
+["ball","/bɔːl/","quả bóng","It is a red ball.","Nó là một quả bóng màu đỏ."],
+["football","/ˈfʊtbɔːl/","bóng đá","We play football every weekend.","Chúng tôi chơi bóng đá mỗi cuối tuần."],
+["basketball","/ˈbɑːskɪtbɔːl/","bóng rổ","He plays basketball after school.","Anh ấy chơi bóng rổ sau giờ học."],
+["volleyball","/ˈvɒlibɔːl/","bóng chuyền","We play volleyball in the park.","Chúng tôi chơi bóng chuyền ở công viên."],
+["baseball","/ˈbeɪsbɔːl/","bóng chày","Baseball is popular in America.","Bóng chày rất phổ biến ở Mỹ."],
+["book","/bʊk/","quyển sách","It is a new book.","Nó là một quyển sách mới."],
+["it","/ɪt/","nó (ngôi thứ 3 số ít)","It is a ball.","Nó là một quả bóng."]],
+grammar:[
+{h:"It is a + (đồ vật)",f:["it + is + a + (thing)","= Nó là một (cái gì đó)"],ex:[["It is a book.","Nó là một quyển sách."],["It is a ball.","Nó là một quả bóng."]]},
+{h:"Be (am / is / are) có 3 nghĩa",f:["là","thì","ở"],ex:[["It is a book.","là — Nó là một quyển sách."],["I am beautiful.","thì — Tôi thì xinh đẹp."],["I am in school.","ở — Tôi ở trường."]]},
+{h:"N và V",f:["N = Noun = danh từ (book, ball, park)","V = Verb = động từ (play, watch, go)"],ex:[["We play volleyball in the park.","play = V · volleyball, park = N"]]}],
+g:{"it": ["ball", "book", "kite", "tree", "bench", "red ball", "new book", "big tree"], "be": ["in the park", "happy"], "ps": [["play", "plays", "volleyball in the park"], ["run", "runs", "in the park"], ["watch", "watches", "the joggers"], ["play", "plays", "basketball after school"]]},
+nv:[["tree", "/triː/", "cái cây", "It is a big tree.", "Nó là một cái cây to."], ["run", "/rʌn/", "chạy", "My father runs in the park every morning.", "Bố tôi chạy bộ trong công viên mỗi sáng."], ["kite", "/kaɪt/", "con diều", "It is a red kite.", "Nó là một con diều màu đỏ."], ["bench", "/bentʃ/", "ghế dài (ở công viên)", "There is a book on the bench.", "Có một quyển sách trên ghế dài."]],
+ex:[{"t": "mcq", "q": "We play ___ in the park every weekend.", "o": ["football", "cake"], "a": "football"}, {"t": "mcq", "q": "“kite” nghĩa là gì?", "o": ["con diều", "cái cây", "ghế dài", "quả bóng"], "a": "con diều"}, {"t": "mcq", "q": "It ___ a big tree.", "o": ["is", "are", "am"], "a": "is"}, {"t": "mcq", "q": "“Bóng chuyền” là từ nào?", "o": ["volleyball", "basketball", "baseball"], "a": "volleyball"}, {"t": "type", "q": "My father ___ (run) in the park every morning.", "a": ["runs"]}, {"t": "fix", "q": "It are a book on the bench.", "a": "It is a book on the bench.", "o": ["It am a book on the bench."]}, {"t": "order", "a": "It is a red kite"}, {"t": "tr", "vi": "Chúng tôi chơi bóng chuyền ở công viên.", "a": "We play volleyball in the park", "x": ["plays", "football", "market"]}, {"t": "tr", "vi": "Nó là một cái cây to.", "a": "It is a big tree", "x": ["are", "This", "small"]}, {"t": "listen", "a": "The children run around the tree.", "o": ["The children runs around the tree.", "The child run around the tree."]}]},
+
+{id:"dining-room",n:"Bài 2",title:"In the Dining Room",vi:"Trong phòng ăn",
+vocab:[
+["room","/ruːm/","căn phòng","I have a pink room.","Tôi có một căn phòng màu hồng."],
+["dining room","/ˈdaɪnɪŋ ruːm/","phòng ăn","We eat dinner in the dining room.","Chúng tôi ăn tối trong phòng ăn."],
+["cake","/keɪk/","bánh ngọt","My mother is eating a delicious cake.","Mẹ tôi đang ăn một chiếc bánh ngọt rất ngon."],
+["cat","/kæt/","con mèo","Look! That cat is sleeping under the tree.","Nhìn kìa! Con mèo đó đang ngủ dưới gốc cây."],
+["car","/kɑː/","xe ô tô","They have a big car.","Họ có một chiếc ô tô lớn."],
+["cup","/kʌp/","cái cốc","I have a cup of tea in the dining room.","Tôi có một cốc trà trong phòng ăn."]],
+grammar:[
+{h:"I have a + (đồ vật)",f:["I have a + (thing)","= Tôi có một cái gì đó"],ex:[["I have a pink room.","Tôi có một căn phòng màu hồng."],["I have a cup.","Tôi có một cái cốc."],["I have a cat.","Tôi có một con mèo."]]},
+{h:"Nhớ: She / He / It + has",f:["I / We / They + have","She / He / It + has"],ex:[["She has a red car.","Cô ấy có một chiếc ô tô màu đỏ."],["They have a big car.","Họ có một chiếc ô tô lớn."]]}],
+g:{"have": ["a cup", "a cat", "a pink room", "a cake", "a car", "a spoon", "a plate", "a big table"], "be": ["in the dining room"]},
+nv:[["table", "/ˈteɪbl/", "cái bàn", "The cake is on the table.", "Cái bánh ở trên bàn."], ["chair", "/tʃeə/", "cái ghế", "My cat sleeps on the chair.", "Con mèo của tôi ngủ trên ghế."], ["plate", "/pleɪt/", "cái đĩa", "I have a white plate.", "Tôi có một cái đĩa màu trắng."], ["spoon", "/spuːn/", "cái thìa", "I have a spoon and a plate.", "Tôi có một cái thìa và một cái đĩa."]],
+ex:[{"t": "mcq", "q": "My mother is eating a delicious ___ in the dining room.", "o": ["car", "cake"], "a": "cake"}, {"t": "mcq", "q": "“spoon” nghĩa là gì?", "o": ["cái thìa", "cái đĩa", "cái ghế", "cái bàn"], "a": "cái thìa"}, {"t": "mcq", "q": "I ___ a cup of tea.", "o": ["have", "has"], "a": "have"}, {"t": "mcq", "q": "She ___ a red car.", "o": ["have", "has"], "a": "has"}, {"t": "type", "q": "My cat ___ (sleep) under the table.", "a": ["sleeps"]}, {"t": "fix", "q": "I has a cup of coffee.", "a": "I have a cup of coffee.", "o": ["I haves a cup of coffee."]}, {"t": "fix", "q": "She have a cat in the dining room.", "a": "She has a cat in the dining room.", "o": ["She haves a cat in the dining room."]}, {"t": "order", "a": "I have a pink room"}, {"t": "tr", "vi": "Tôi có một cái thìa và một cái đĩa.", "a": "I have a spoon and a plate", "x": ["has", "cup", "chair"]}, {"t": "listen", "a": "The cake is on the table.", "o": ["The cake is on the chair.", "The cat is on the table."]}]},
+
+{id:"street-market",n:"Bài 3",title:"At the Street Market",vi:"Ở chợ đường phố",
+vocab:[
+["street","/striːt/","đường phố","My house is on this street.","Nhà tôi ở trên con phố này."],
+["market","/ˈmɑːkɪt/","chợ","I buy fresh apples at the street market.","Tôi mua táo tươi ở chợ đường phố."],
+["apple","/ˈæpl/","quả táo","She buys an apple at the street market.","Cô ấy mua một quả táo ở chợ đường phố."],
+["bag","/bæɡ/","cái túi, cặp sách","She has a big bag to put her books in.","Cô ấy có một cái túi to để đựng sách."],
+["hat","/hæt/","cái mũ","This is my hat.","Đây là cái mũ của tôi."],
+["hair","/heə/","tóc","My sister has long hair.","Chị tôi có mái tóc dài."],
+["big","/bɪɡ/","to, lớn","That is a big apple.","Đó là một quả táo to."],
+["this","/ðɪs/","đây, cái này (số ít, ở gần)","This is my bag.","Đây là cái túi của tôi."],
+["that","/ðæt/","đó, cái kia (số ít, ở xa)","That is my hat.","Đó là cái mũ của tôi."],
+["these","/ðiːz/","những cái này (số nhiều, ở gần)","These are my hats.","Đây là những cái mũ của tôi."],
+["those","/ðəʊz/","những cái kia (số nhiều, ở xa)","Those are big apples.","Kia là những quả táo to."]],
+grammar:[
+{h:"This is my + (đồ vật)",f:["This is my + (thing)","= Đây là (đồ vật) của tôi"],ex:[["This is my hat.","Đây là cái mũ của tôi."],["This is my bag.","Đây là cái túi của tôi."]]},
+{h:"this / that / these / those",f:["this, that + is (1 cái)","these, those + are (nhiều cái)"],ex:[["This is my hat.","Đây là mũ của tôi."],["That is my bag.","Đó là túi của tôi."],["These are my hats.","Đây là những cái mũ của tôi."],["Those are apples.","Kia là những quả táo."]]}],
+g:{"dem": [["hat", "hats"], ["bag", "bags"], ["apple", "apples"], ["banana", "bananas"], ["orange", "oranges"], ["book", "books"]], "be": ["at the street market"], "ps": [["buy", "buys", "apples at the market"], ["sell", "sells", "bananas at the market"]]},
+nv:[["banana", "/bəˈnɑːnə/", "quả chuối", "She buys a banana at the market.", "Cô ấy mua một quả chuối ở chợ."], ["orange", "/ˈɒrɪndʒ/", "quả cam", "This orange is big.", "Quả cam này to."], ["shoes", "/ʃuːz/", "đôi giày", "Those are my new shoes.", "Kia là đôi giày mới của tôi."], ["cheap", "/tʃiːp/", "rẻ", "These bananas are cheap.", "Những quả chuối này rẻ."]],
+ex:[{"t": "mcq", "q": "I buy fresh apples at the street ___.", "o": ["market", "cup"], "a": "market"}, {"t": "mcq", "q": "“cheap” nghĩa là gì?", "o": ["rẻ", "đắt", "to", "nhỏ"], "a": "rẻ"}, {"t": "mcq", "q": "These ___ my hats.", "o": ["is", "are"], "a": "are"}, {"t": "mcq", "q": "___ is my bag. (1 cái túi, ở gần)", "o": ["This", "These", "Those"], "a": "This"}, {"t": "type", "q": "She ___ (buy) an orange at the market.", "a": ["buys"]}, {"t": "fix", "q": "This are my new hat.", "a": "This is my new hat.", "o": ["These is my new hat."]}, {"t": "order", "a": "Those are cheap shoes"}, {"t": "tr", "vi": "Đây là chiếc mũ của tôi.", "a": "This is my hat", "x": ["That", "are", "bag"]}, {"t": "tr", "vi": "Cô ấy mua một quả chuối ở chợ.", "a": "She buys a banana at the market", "x": ["buy", "an", "apple"]}, {"t": "listen", "a": "These bananas are cheap.", "o": ["This banana is cheap.", "Those bananas are cheap."]}]},
+
+{id:"review-1-3",n:"Ôn tập",title:"Review: Bài 1 – 3",vi:"Ôn tập tổng hợp Bài 1, 2, 3",from:["park","dining-room","street-market"],
+grammar:[{h:"Ba mẫu câu cần nhớ",f:["It is a + (thing)","I have a + (thing)","This is my + (thing)"],ex:[["It is a book.","Nó là một quyển sách."],["I have a pink room.","Tôi có một căn phòng màu hồng."],["This is my hat.","Đây là cái mũ của tôi."]]}],
+g:{"it": ["book", "ball", "cake", "cup", "new book"], "have": ["a cup", "a cat", "a pink room", "a big car"], "dem": [["hat", "hats"], ["bag", "bags"], ["apple", "apples"]], "be": ["in the park", "at the street market", "in the dining room"], "ps": [["play", "plays", "volleyball in the park"], ["buy", "buys", "apples at the street market"]]},
+nv:[["delicious", "/dɪˈlɪʃəs/", "ngon", "The cake is delicious.", "Cái bánh rất ngon."], ["new", "/njuː/", "mới", "It is a new book.", "Nó là một quyển sách mới."], ["small", "/smɔːl/", "nhỏ", "She has a small cat.", "Cô ấy có một con mèo nhỏ."], ["favorite", "/ˈfeɪvərɪt/", "yêu thích nhất", "This is my favorite hat.", "Đây là cái mũ yêu thích nhất của tôi."]],
+ex:[{"t": "mcq", "q": "Look! That ___ is sleeping under the tree.", "o": ["cat", "bag"], "a": "cat"}, {"t": "mcq", "q": "“delicious” nghĩa là gì?", "o": ["ngon", "mới", "nhỏ", "yêu thích nhất"], "a": "ngon"}, {"t": "mcq", "q": "We ___ at the street market.", "o": ["am", "are"], "a": "are"}, {"t": "mcq", "q": "It ___ a new book.", "o": ["is", "are"], "a": "is"}, {"t": "type", "q": "She ___ (have) a small cat.", "a": ["has"]}, {"t": "fix", "q": "We watches the joggers in the park.", "a": "We watch the joggers in the park.", "o": ["We watchs the joggers in the park."]}, {"t": "order", "a": "This is my favorite hat"}, {"t": "tr", "vi": "Tôi có một chiếc cốc trong phòng ăn.", "a": "I have a cup in the dining room", "x": ["has", "cake"]}, {"t": "tr", "vi": "Cô ấy mua một quả táo ở chợ đường phố.", "a": "She buys an apple at the street market", "x": ["buy", "a"]}, {"t": "listen", "a": "My favorite cake is delicious.", "o": ["My favorite cake is small.", "My favorite cakes is delicious."]}]}
+];
+/* ======== HẾT PHẦN NỘI DUNG ======== */
+
+const QUOTES=[
+["Every day is a new chance to learn.","Mỗi ngày là một cơ hội mới để học."],
+["Small steps every day lead to big results.","Những bước nhỏ mỗi ngày dẫn tới kết quả lớn."],
+["Mistakes are proof that you are trying.","Mắc lỗi là bằng chứng bạn đang cố gắng."],
+["You are braver than you believe, smarter than you think.","Bạn dũng cảm hơn bạn tin, thông minh hơn bạn nghĩ."],
+["English is fun when you learn it with a smile.","Tiếng Anh vui lắm khi mình học với nụ cười."],
+["Believe in yourself, Thanh. You can do it!","Tin vào bản thân nhé Thanh. Em làm được mà!"],
+["Practice makes progress.","Luyện tập tạo nên tiến bộ."],
+["One word a day, one dream closer.","Mỗi ngày một từ, gần ước mơ thêm một bước."],
+["Don't be afraid to speak. Your voice matters.","Đừng ngại nói. Giọng nói của em rất quan trọng."],
+["Great things take time. Keep going!","Điều tuyệt vời cần thời gian. Cứ tiếp tục nhé!"],
+["The more you practice, the easier it gets.","Càng luyện tập, mọi thứ càng dễ hơn."],
+["You learn something new every time you try.","Mỗi lần thử là em học thêm được điều mới."],
+["Today a learner, tomorrow a speaker.","Hôm nay là người học, ngày mai là người nói giỏi."],
+["Be proud of how far you have come.","Hãy tự hào vì em đã đi được xa như thế."],
+["A little progress each day adds up to big results.","Tiến bộ một chút mỗi ngày sẽ cộng lại thành kết quả lớn."],
+["Learning English opens doors to the world.","Học tiếng Anh mở ra cánh cửa đến với thế giới."],
+["You don't have to be perfect, just keep learning.","Không cần hoàn hảo, chỉ cần tiếp tục học."],
+["Shine bright, Thanh! Your English is growing.","Tỏa sáng nhé Thanh! Tiếng Anh của em đang lớn lên từng ngày."],
+["Hard work beats talent when talent doesn't work hard.","Chăm chỉ sẽ thắng tài năng khi tài năng không chăm chỉ."],
+["Every expert was once a beginner.","Chuyên gia nào cũng từng là người mới bắt đầu."]];
+const YES=["Giỏi quá Thanh ơi!","Great job, Thanh!","Chính xác!","Excellent!","Tuyệt vời!","You're amazing!","Well done!","Đúng rồi, siêu ghê!"];
+const NO=["Gần đúng rồi, mình xem lại nhé!","Không sao, sai để nhớ lâu hơn!","Keep trying, Thanh!","Lần sau chắc chắn đúng!"];
+
+/* ======== Lưu tiến độ ======== */
+let NAME="bạn";const N=t=>String(t).replace(/Thanh/g,NAME);
+const today=()=>dkey(new Date());
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fresh=()=>({goal:10,xp:0,days:{},learned:{},best:{}});
+let S=fresh(),UID=null,DB=null,ready=false,saveT=null,writing=false,dirty=false;
+const lkey=()=>"thanh-en-v1:"+UID, dpath=()=>"users/"+UID;
+function merge(a,b){const o={goal:b.goal||a.goal||10,xp:Math.max(a.xp||0,b.xp||0),days:{...a.days},learned:{...a.learned},best:{...a.best}};
+ for(const k in b.days||{}){const x=o.days[k]||{},y=b.days[k];o.days[k]={sec:Math.max(x.sec||0,y.sec||0),xp:Math.max(x.xp||0,y.xp||0),in:!!(x.in||y.in),goal:!!(x.goal||y.goal)}}
+ for(const k in b.learned||{})o.learned[k]=[...new Set([...(o.learned[k]||[]),...b.learned[k]])];
+ for(const k in b.best||{})o.best[k]=Math.max(o.best[k]||0,b.best[k]);return o}
+async function flush(){if(writing||!dirty||!DB||!ready)return;writing=true;dirty=false;try{await DB.doc(dpath()).set(JSON.parse(JSON.stringify(S)))}catch(e){}writing=false;if(dirty)flush()}
+const save=()=>{if(!UID)return;try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,1500)};
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
+const D=()=>S.days[today()]||(S.days[today()]={sec:0,xp:0,in:false,goal:false});
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const norm=s=>String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[.,!?;:"“”]/g,"").replace(/\s+/g," ").trim();
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+const vocabOf=L=>[...(L.from?L.from.flatMap(id=>LESSONS.find(x=>x.id===id).vocab):L.vocab||[]).map(v=>({w:v[0],ipa:v[1],m:v[2],e:v[3],ev:v[4]})),...(L.nv||[]).map(v=>({w:v[0],ipa:v[1],m:v[2],e:v[3],ev:v[4],nw:true}))];
+const ALLV=LESSONS.flatMap(L=>[...(L.vocab||[]),...(L.nv||[])]).map(v=>({w:v[0],m:v[2],e:v[3]}));
+
+/* ======== Phát âm ======== */
+let voice=null;
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en-US/i.test(v.lang)&&/female|samantha|google us/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(t,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(voice)u.voice=voice;u.rate=rate||.85;speechSynthesis.speak(u)}catch(e){toast("Máy này chưa phát âm được, thử Chrome hoặc Safari nhé.")}}
+
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=N(m);document.body.append(t);setTimeout(()=>t.remove(),2200)}
+function confetti(){const c=["#A51C1F","#F2C14E","#0ca678","#F4E6E6","#e8686b"];for(let i=0;i<40;i++){const p=document.createElement("i");p.className="cf";p.style.left=Math.random()*100+"vw";p.style.background=c[i%5];p.style.animationDelay=Math.random()*.8+"s";document.body.append(p);setTimeout(()=>p.remove(),3600)}}
+function party(title,msg){confetti();const o=document.createElement("div");o.className="party";o.innerHTML=`<div><h2>${esc(N(title))}</h2><p>${esc(N(msg))}</p><button class="btn">Yay!</button></div>`;o.querySelector("button").onclick=()=>o.remove();document.body.append(o)}
+
+/* ======== Đầu trang: chuỗi ngày, mục tiêu, câu động lực ======== */
+function streak(){let n=0;const d=new Date();if(!(S.days[dkey(d)]||{}).in)d.setDate(d.getDate()-1);while((S.days[dkey(d)]||{}).in){n++;d.setDate(d.getDate()-1)}return n}
+function addXP(n){S.xp+=n;D().xp+=n;save();head()}
+function checkIn(auto){const d=D();if(d.in){if(!auto)toast("Hôm nay Thanh điểm danh rồi nè!");return}d.in=true;S.xp+=5;d.xp+=5;save();head();party(`🔥 ${streak()} ngày liên tiếp!`,auto?"Hoàn thành mục tiêu hôm nay rồi! Điểm danh tự động, +5 XP.":"Điểm danh thành công, +5 XP. Giờ học một chút nhé!")}
+let qi=0;
+function quote(){const q=QUOTES[qi%QUOTES.length];$("qen").textContent=N(q[0]);$("qvi").textContent=N(q[1])}
+{const t=new Date();qi=(t.getFullYear()*372+t.getMonth()*31+t.getDate())%QUOTES.length}
+function head(){
+ const d=D(),m=Math.floor(d.sec/60),pct=Math.min(1,d.sec/(S.goal*60));
+ $("streak").textContent=streak();$("xp").textContent=S.xp;$("mins").textContent=m;$("ofgoal").textContent="/ "+S.goal+" phút";
+ $("ringc").style.strokeDashoffset=314*(1-pct);
+ $("goalmsg").textContent=N(d.goal?"Xong mục tiêu rồi! Thanh giỏi quá 🎉":pct>.5?"Sắp xong rồi, cố lên!":m>0?"Đang học rất tốt, tiếp tục nha!":"Học một chút mỗi ngày nhé!");
+ $("goalpick").innerHTML=[5,10,15,20].map(g=>`<button data-g="${g}" class="${g===S.goal?"on":""}">${g} phút</button>`).join("");
+ const W=["CN","T2","T3","T4","T5","T6","T7"];let h="";
+ for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=dkey(x),on=(S.days[k]||{}).in;h+=`<div class="day ${on?"on":""} ${i===0?"today":""}"><i>${on?"✓":x.getDate()}</i>${W[x.getDay()]}</div>`}
+ h+=`<button class="btn checkin" id="ci">${d.in?"✓ Đã điểm danh":"Điểm danh hôm nay"}</button>`;
+ $("week").innerHTML=h;$("ci").onclick=()=>checkIn(false);
+}
+$("goalpick").onclick=e=>{const g=+e.target.dataset.g;if(g){S.goal=g;save();head()}};
+$("qsay").onclick=()=>say($("qen").textContent,.9);
+$("qnext").onclick=()=>{qi++;quote()};
+
+/* Đếm thời gian học: chỉ tính khi đang dùng trang (có thao tác trong 60 giây gần nhất) */
+let last=Date.now();
+for(const ev of["pointerdown","keydown","scroll"])addEventListener(ev,()=>last=Date.now(),{passive:true});
+setInterval(()=>{if(!UID||document.visibilityState!=="visible"||Date.now()-last>60000)return;const d=D();d.sec++;if(!d.goal&&d.sec>=S.goal*60){d.goal=true;save();d.in?party("Hoàn thành mục tiêu!",`Thanh đã học đủ ${S.goal} phút hôm nay. Tuyệt vời!`):checkIn(true)}if(d.sec%5===0){save();head()}},1000);
+
+/* ======== Màn hình ======== */
+const app=$("app");
+let view={v:"home"};
+function go(v){view=v;render();scrollTo({top:v.v==="home"?0:$("app").offsetTop-10,behavior:"smooth"});try{history.replaceState(null,"",v.v==="lesson"?"#"+v.id:location.pathname+location.search)}catch(e){}}
+function prog(L){const vs=vocabOf(L),l=(S.learned[L.id]||[]).length;let t=0;for(let i=0;i<10;i++)t+=S.best[L.id+"#"+i]||0;return Math.round(Math.min(1,l/(vs.length||1))*30+t/10*70)}
+
+function home(){
+ const latest=LESSONS[LESSONS.length-1];
+ app.innerHTML=`<section class="daily"><div><h2>Bài tập hôm nay</h2><p>10 câu trộn từ bài mới nhất và các bài cũ — khoảng 5 phút.</p></div><button class="btn" id="dq">Bắt đầu học</button></section>
+ <h2 class="sec">Các bài học</h2>
+ <div class="grid">${LESSONS.map((L,i)=>{const p=prog(L);return`<button class="lcard" data-i="${i}"><span class="lnum">${esc(L.n)}</span><h3>${esc(L.title)}</h3><span class="vi">${esc(L.vi)}</span><span class="meta">${vocabOf(L).length} từ vựng · 10 bài tập về nhà</span><span class="pbar"><i style="width:${p}%"></i></span><span class="meta">Tiến độ ${p}%</span></button>`}).join("")}</div>`;
+ $("dq").onclick=()=>{const qs=[...pick(latest.ex,4).map(q=>mk(q,latest))];shuffle(LESSONS).slice(0,3).forEach(L=>qs.push(mk(pick(L.ex,1)[0],L)));qs.push(...gen(vocabOf(latest).length?vocabOf(latest):ALLV,3));quiz(shuffle(qs).slice(0,10),"Bài tập hôm nay",null)};
+ app.querySelectorAll(".lcard").forEach(b=>b.onclick=()=>go({v:"lesson",id:LESSONS[b.dataset.i].id,tab:"vocab"}));
+}
+
+function lesson(){
+ const L=LESSONS.find(x=>x.id===view.id);if(!L)return go({v:"home"});
+ const vs=vocabOf(L),tabs=[["vocab","Từ vựng"],["grammar","Ngữ pháp"],...(L.read?[["read","Bài đọc"]]:[]),["games","Trò chơi"],["ex","Bài tập về nhà"]];
+ const learned=new Set(S.learned[L.id]||[]);
+ let body="";
+ if(view.tab==="vocab")body=`<p class="tip">Bấm vào từ để nghe phát âm và xem nghĩa. Đã thuộc ${learned.size}/${vs.length} từ. <button class="back" id="all">Mở tất cả</button></p><div class="vgrid">${vs.map((v,i)=>`<div class="vcard ${learned.has(v.w)?"done":""}" data-i="${i}" role="button" tabindex="0"><div class="vw"><b>${esc(v.w)}</b><span class="ipa">${esc(v.ipa||"")}</span>${v.nw?'<span class="new">Từ mới</span>':""}<span style="flex:1"></span><span class="say" aria-hidden="true">${SPK}</span></div><div class="vbody"><div class="vm">${esc(v.m)}</div><div class="ex"><div>${esc(v.e)}<em>${esc(v.ev||"")}</em></div><button class="say" data-say="${esc(v.e)}" aria-label="Nghe câu ví dụ">${SPK}</button></div></div></div>`).join("")}</div>`;
+ if(view.tab==="grammar")body=L.grammar.map(g=>`<div class="gcard"><h3>${esc(g.h)}</h3>${g.f.map(f=>`<div class="gline"><span class="formula">${esc(f)}</span></div>`).join("")}${g.ex.map(e=>`<div class="ex"><div>${esc(e[0])}<em>${esc(e[1])}</em></div><button class="say" data-say="${esc(e[0])}" aria-label="Nghe">${SPK}</button></div>`).join("")}</div>`).join("");
+ if(view.tab==="read")body=`<div class="gcard read"><h3>${esc(L.read.h)}</h3><p class="tip">Bấm vào từng câu để nghe và xem nghĩa.</p><p>${L.read.s.map((s,i)=>`<span class="sent" data-r="${i}" role="button" tabindex="0">${esc(s[0])}</span> `).join("")}</p><p id="rvi" class="tip"></p><button class="btn ghost" id="rall">🔊 Nghe cả đoạn</button></div>`;
+ if(view.tab==="games")body=`<div class="games">${[["match","Ghép cặp","Nối từ tiếng Anh với nghĩa"],["listen","Nghe & chọn","Nghe rồi chọn đúng từ"],["spell","Đánh vần","Nghe, nhìn nghĩa, gõ lại từ"],["cloze","Điền vào câu","Chọn từ còn thiếu trong câu ví dụ"]].map(g=>`<button class="game" data-g="${g[0]}"><b>${g[1]}</b><span>${g[2]}</span></button>`).join("")}</div>`;
+ if(view.tab==="ex"){const ST=sets(L),done=ST.filter((x,i)=>S.best[L.id+"#"+i]!=null).length;body=`<p class="tip">10 bài tập về nhà, mỗi bài khoảng 10 câu, gồm từ vựng, ngữ pháp và ${(L.nv||[]).length} từ mới mở rộng. Câu hỏi đổi mới mỗi lần làm. Đã làm ${done}/10 bài.</p><div class="sets">${ST.map((x,i)=>{const b=S.best[L.id+"#"+i];return`<button class="set" data-s="${i}"><span class="sn">${i+1}</span><span class="st"><b>${x[0]}</b><small>${x[1]}</small></span><span class="sc ${b>=.8?"ok":""}">${b==null?"Chưa làm":Math.round(b*100)+"%"}</span></button>`}).join("")}</div>`}
+ app.innerHTML=`<div class="lhead"><button class="back" id="bk">← Các bài</button><h2>${esc(L.title)}</h2><span class="meta">${esc(L.n)} · ${esc(L.vi)}</span></div><nav class="tabs">${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===view.tab?"on":""}">${t[1]}</button>`).join("")}</nav>${body}`;
+ $("bk").onclick=()=>go({v:"home"});
+ app.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{view.tab=b.dataset.t;render()});
+ app.querySelectorAll("[data-say]").forEach(b=>b.onclick=e=>{e.stopPropagation();say(b.dataset.say)});
+ app.querySelectorAll(".vcard").forEach(c=>{const open=()=>{const v=vs[c.dataset.i];c.classList.add("open","done");say(v.w,.8);if(!learned.has(v.w)){learned.add(v.w);S.learned[L.id]=[...learned];addXP(1)}};c.onclick=open;c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}}});
+ if($("all"))$("all").onclick=()=>app.querySelectorAll(".vcard").forEach(c=>c.classList.add("open"));
+ app.querySelectorAll(".sent").forEach(s=>s.onclick=()=>{app.querySelectorAll(".sent").forEach(x=>x.classList.remove("on"));s.classList.add("on");const r=L.read.s[s.dataset.r];say(r[0]);$("rvi").textContent=r[1]});
+ if($("rall"))$("rall").onclick=()=>say(L.read.s.map(s=>s[0]).join(" "),.85);
+ app.querySelectorAll(".game").forEach(b=>b.onclick=()=>{const g=b.dataset.g;if(g==="match")return match(vs,L);const qs=gen(vs,8,g);if(!qs.length)return toast("Bài này chưa đủ từ cho trò này.");quiz(qs,b.querySelector("b").textContent,null,L)});
+ app.querySelectorAll(".set").forEach(b=>b.onclick=()=>{const i=+b.dataset.s,x=sets(L)[i];quiz(x[2]().filter(Boolean),"Bài "+(i+1)+": "+x[0],L.id+"#"+i)});
+}
+
+/* ======== Tạo câu hỏi ======== */
+function mk(q,L){
+ if(q.t==="mcq")return{k:"mcq",p:"Chọn đáp án đúng",q:q.q,o:shuffle(q.o),a:q.a};
+ if(q.t==="type")return{k:"type",p:"Điền vào chỗ trống",q:q.q,a:q.a};
+ if(q.t==="listen")return{k:"mcq",p:"Nghe và chọn đúng câu bạn nghe thấy",q:"",say:q.a,auto:true,o:shuffle([q.a,...q.o]),a:q.a};
+ if(q.t==="fix")return{k:"mcq",p:"Câu này sai. Chọn câu đúng",q:q.q,o:shuffle([q.a,...q.o,q.q]),a:q.a,strike:true};
+ const words=q.a.split(" ");
+ if(q.t==="order")return{k:"tiles",p:"Sắp xếp thành câu đúng",q:"",a:words,bank:shuffle(words)};
+ return{k:"tiles",p:"Dịch sang tiếng Anh",q:q.vi,a:words,bank:shuffle([...words,...(q.x||[])])};
+}
+const others=(v,f)=>shuffle([...new Set(ALLV.filter(x=>x.w!==v.w).map(f))]).filter(x=>x!==f(v)).slice(0,3);
+function one(vs,k){return shuffle(vs).map(v=>{
+  if(k==="meaning")return{k:"mcq",p:"Từ này nghĩa là gì?",q:v.w,say:v.w,o:shuffle([v.m,...others(v,x=>x.m)]),a:v.m};
+  if(k==="listen")return{k:"mcq",p:"Bạn nghe thấy từ nào?",q:"",say:v.w,auto:true,o:shuffle([v.w,...others(v,x=>x.w)]),a:v.w};
+  if(k==="spell")return{k:"type",p:"Nghe và gõ lại từ",q:v.m,say:v.w,auto:true,a:[v.w]};
+  const re=new RegExp("\\b"+v.w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
+  return re.test(v.e)?{k:"mcq",p:"Chọn từ còn thiếu",q:v.e.replace(re,"___"),o:shuffle([v.w,...others(v,x=>x.w)]),a:v.w,after:v.e,vi:v.ev}:null}).filter(Boolean)}
+function gen(vs,n,only){return(only?one(vs,only):shuffle(["meaning","listen","cloze","spell"].flatMap(k=>one(vs,k)))).slice(0,n)}
+function genK(vs,k,n){let o=one(vs,k);if(o.length<n)o=o.concat(one(vs,"meaning"),one(vs,"listen"));return o.slice(0,n)}
+
+/* ======== Bài tập ngữ pháp tự sinh (mỗi lần làm là câu mới) ======== */
+const SUBJ=[["I",1],["You",2],["We",2],["They",2],["He",3],["She",3],["My mother",3],["My father",3],["My parents",2],["Lan",3,1],["Nam and Lan",2,1],["My sister",3]];
+const low=s=>s[2]||s[0]==="I"?s[0]:s[0][0].toLowerCase()+s[0].slice(1);
+const BE={1:"am",2:"are",3:"is"};
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const SW={is:"are",are:"is",am:"is",has:"have",have:"has",do:"does",does:"do","don't":"doesn't","doesn't":"don't",this:"these",these:"this",that:"those",those:"that",This:"These",These:"This",That:"Those",Those:"That",Do:"Does",Does:"Do"};
+const fixQ=(w,r,alt)=>({k:"mcq",p:"Câu này sai. Chọn câu đúng",q:w,o:shuffle([...new Set([r,w,...alt])]),a:r,strike:true});
+const mc=(q,o,a,p)=>({k:"mcq",p:p||"Chọn đáp án đúng",q,o:shuffle(o),a});
+const ty=(q,a,p)=>({k:"type",p:p||"Điền vào chỗ trống",q,a});
+function gram(L){
+ const g=L.g||{},P={mcq:[],type:[],fix:[],sent:[]},sub=n=>pick(SUBJ,n);
+ (g.ps||[]).forEach(v=>sub(3).forEach(s=>{const t=s[1]===3,f=t?v[1]:v[0],w=t?v[0]:v[1],aux=t?"doesn't":"don't",AUX=t?"does not":"do not";
+  const ok=`${s[0]} ${f} ${v[2]}.`;P.sent.push(ok);
+  P.mcq.push(mc(`${s[0]} ___ ${v[2]}.`,[v[0],v[1]],f),mc(`${s[0]} ___ ${v[0]} ${v[2]}.`,["don't","doesn't"],aux),mc(`___ ${low(s)} ${v[0]} ${v[2]}?`,["Do","Does"],t?"Does":"Do"));
+  P.type.push(ty(`${s[0]} ___ (${v[0]}) ${v[2]}.`,[f],"Chia động từ trong ngoặc"),ty(`${s[0]} ___ (not / ${v[0]}) ${v[2]}.`,[`${AUX} ${v[0]}`,`${aux} ${v[0]}`],"Viết thể phủ định"),ty(`___ ${low(s)} ${v[0]} ${v[2]}? (Do / Does)`,[t?"does":"do"],"Điền Do hoặc Does"));
+  P.fix.push(fixQ(`${s[0]} ${w} ${v[2]}.`,ok,[`${s[0]} ${aux} ${v[1]} ${v[2]}.`]))}));
+ (g.have||[]).forEach(o=>sub(3).forEach(s=>{const t=s[1]===3,f=t?"has":"have",ok=`${s[0]} ${f} ${o}.`;P.sent.push(ok);
+  P.mcq.push(mc(`${s[0]} ___ ${o}.`,["have","has"],f),mc(`${s[0]} ___ ${o}.`,["don't have","doesn't have","doesn't has"],t?"doesn't have":"don't have"));
+  P.type.push(ty(`${s[0]} ___ (have) ${o}.`,[f],"Điền have hoặc has"));
+  P.fix.push(fixQ(`${s[0]} ${t?"have":"has"} ${o}.`,ok,[`${s[0]} ${t?"haves":"is have"} ${o}.`]))}));
+ (g.be||[]).forEach(c=>sub(3).forEach(s=>{const f=BE[s[1]],ok=`${s[0]} ${f} ${c}.`,wr=["am","is","are"].filter(x=>x!==f);P.sent.push(ok);
+  P.mcq.push(mc(`${s[0]} ___ ${c}.`,["am","is","are"],f));
+  P.type.push(ty(`${s[0]} ___ (be) ${c}.`,[f],"Điền am, is hoặc are"));
+  P.fix.push(fixQ(`${s[0]} ${wr[0]} ${c}.`,ok,[`${s[0]} ${wr[1]} ${c}.`]))}));
+ (g.it||[]).forEach(x=>{const ok=`It is a ${x}.`;P.sent.push(ok);
+  P.mcq.push(mc(`It ___ a ${x}.`,["is","are","am"],"is"));P.type.push(ty(`It ___ (be) a ${x}.`,["is"],"Điền am, is hoặc are"));
+  P.fix.push(fixQ(`It are a ${x}.`,ok,[`It am a ${x}.`]))});
+ (g.dem||[]).forEach(([a,b])=>{const far=Math.random()<.5,D1=far?"That":"This",D2=far?"Those":"These";
+  P.sent.push(`${D1} is my ${a}.`,`${D2} are my ${b}.`);
+  P.mcq.push(mc(`___ is my ${a}.`,[D1,D2],D1),mc(`___ are my ${b}.`,[D1,D2],D2),mc(`${D2} ___ my ${b}.`,["is","are"],"are"));
+  P.type.push(ty(`${D1} ___ (be) my ${a}.`,["is"],"Điền is hoặc are"),ty(`${D2} ___ (be) my ${b}.`,["are"],"Điền is hoặc are"));
+  P.fix.push(fixQ(`${D1} are my ${a}.`,`${D1} is my ${a}.`,[`${D2} is my ${a}.`]),fixQ(`${D2} is my ${b}.`,`${D2} are my ${b}.`,[`${D1} are my ${b}.`]))});
+ return P;
+}
+function corrupt(s,n){const w=s.split(" "),out=new Set(),tries=[];
+ w.forEach((t,i)=>{const core=t.replace(/[.,!?]/g,""),p=t.slice(core.length);if(!core)return;
+  if(SW[core])tries.push([i,SW[core]+p]);
+  else if(/^[a-z]{4,}s$/.test(core)&&!/ss$/.test(core))tries.push([i,(/(sh|ch|x|o)es$/.test(core)?core.slice(0,-2):core.slice(0,-1))+p]);
+  const v=ALLV.find(x=>x.w===core.toLowerCase());if(v){const o=pick(ALLV.filter(x=>x.w!==v.w&&!x.w.includes(" ")),1)[0];if(o)tries.push([i,(core[0]!==core[0].toLowerCase()?cap(o.w):o.w)+p])}});
+ for(const[i,r]of shuffle(tries)){const c=[...w];c[i]=r;const x=c.join(" ");if(x!==s)out.add(x);if(out.size>=n)break}
+ return[...out]}
+const words=s=>s.replace(/[.!?]+$/,"").split(" ");
+const orderQ=s=>{const w=words(s);return{k:"tiles",p:"Sắp xếp thành câu đúng",q:"",a:w,bank:shuffle(w),after:s}};
+const listenQ=s=>{const c=corrupt(s,2);return c.length?{k:"mcq",p:"Nghe và chọn đúng câu bạn nghe thấy",q:"",say:s,auto:true,o:shuffle([s,...c]),a:s}:null};
+const trQ=([en,vi])=>{const w=words(en),x=[...new Set(w.map(t=>SW[t]).filter(Boolean))].slice(0,2);while(x.length<3)x.push(pick(ALLV,1)[0].w.split(" ")[0]);return{k:"tiles",p:"Dịch sang tiếng Anh",q:vi,a:w,bank:shuffle([...w,...x]),after:en}};
+function sets(L){
+ const vs=vocabOf(L),nv=vs.filter(v=>v.nw),G=gram(L),ex=L.ex||[],A=t=>ex.filter(q=>q.t===t).map(q=>mk(q,L));
+ const fill=(a,b,n)=>[...shuffle(a),...shuffle(b)].slice(0,n||10);
+ const sents=[...new Set([...vs.map(v=>v.e),...G.sent,...ex.filter(q=>q.t==="order").map(q=>q.a)])].filter(x=>words(x).length<=10);
+ const pairs=vs.filter(v=>v.ev&&words(v.e).length<=11).map(v=>[v.e,v.ev]);
+ return[
+ ["Nghĩa của từ","Xem từ, chọn nghĩa đúng",()=>genK(vs,"meaning",10)],
+ ["Nghe và chọn từ","Nghe phát âm, chọn từ đúng",()=>genK(vs,"listen",10)],
+ ["Đánh vần","Nghe, nhìn nghĩa, gõ lại từ",()=>genK(vs,"spell",10)],
+ ["Điền từ vào câu","Chọn từ còn thiếu trong câu ví dụ",()=>genK(vs,"cloze",10)],
+ ["Từ mới mở rộng","Luyện các từ mới của bài",()=>shuffle(["meaning","listen","cloze","spell"].flatMap(k=>one(nv.length?nv:vs,k))).slice(0,10)],
+ ["Ngữ pháp: chọn đáp án","Chọn từ đúng ngữ pháp",()=>shuffle(fill(A("mcq").filter(q=>!/nghĩa là gì|là từ nào/.test(q.q)),G.mcq))],
+ ["Ngữ pháp: điền từ","Gõ dạng đúng của từ",()=>shuffle(fill(A("type"),G.type))],
+ ["Tìm và sửa lỗi sai","Chọn câu viết đúng",()=>shuffle(fill(A("fix"),G.fix))],
+ ["Sắp xếp câu","Xếp các từ thành câu đúng",()=>pick(sents,10).map(orderQ)],
+ ["Nghe và dịch câu","Nghe chọn câu, dịch sang tiếng Anh",()=>shuffle([...fill(A("listen"),pick(sents,8).map(listenQ).filter(Boolean),5),...fill(A("tr"),pick(pairs,6).map(trQ),5)])]];
+}
+
+/* ======== Làm bài ======== */
+function quiz(qs,title,bestId){
+ let i=0,right=0,state=null;
+ const draw=()=>{
+  if(i>=qs.length)return finish();
+  const q=qs[i];state={sel:null,ans:[],checked:false};
+  app.innerHTML=`<div class="quiz"><div class="qtop"><button class="x" id="qx" aria-label="Thoát">✕</button><div class="pbar"><i style="width:${i/qs.length*100}%"></i></div><b>${i+1}/${qs.length}</b></div>
+  <div class="qp">${esc(q.p)}</div>
+  <div class="qq">${q.say?`<button class="say" id="qs" aria-label="Nghe">${SPK}</button>`:""}<span ${q.strike?'style="text-decoration:line-through;text-decoration-color:var(--bad)"':""}>${esc(q.q)}</span></div>
+  ${q.vi?`<div class="qvi">${esc(q.vi)}</div>`:""}
+  ${q.k==="mcq"?`<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div>`:""}
+  ${q.k==="type"?`<input class="inp" id="qin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ câu trả lời...">`:""}
+  ${q.k==="tiles"?`<div class="tans" id="tans"></div><div class="tbank">${q.bank.map((w,j)=>`<button class="tile" data-j="${j}">${esc(w)}</button>`).join("")}</div>`:""}
+  <div class="foot" id="foot"><div class="fb" id="fb"></div><button class="btn" id="chk" disabled>Kiểm tra</button></div></div>`;
+  $("qx").onclick=()=>go(view.v==="lesson"?view:{v:"home"});
+  if(q.say){$("qs").onclick=()=>say(q.say,.8);if(q.auto)setTimeout(()=>say(q.say,.8),250)}
+  const chk=$("chk");
+  if(q.k==="mcq")app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(state.checked)return;app.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");state.sel=q.o[b.dataset.j];chk.disabled=false});
+  if(q.k==="type"){const inp=$("qin");inp.focus();inp.oninput=()=>chk.disabled=!inp.value.trim();inp.onkeydown=e=>{if(e.key==="Enter"&&!chk.disabled)chk.click()}}
+  if(q.k==="tiles"){const ta=$("tans");const sync=()=>{ta.innerHTML=state.ans.map((j,p)=>`<button class="tile" data-p="${p}">${esc(q.bank[j])}</button>`).join("");app.querySelectorAll(".tbank .tile").forEach(t=>t.classList.toggle("used",state.ans.includes(+t.dataset.j)));ta.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{if(state.checked)return;state.ans.splice(+t.dataset.p,1);sync()});chk.disabled=!state.ans.length};
+   app.querySelectorAll(".tbank .tile").forEach(t=>t.onclick=()=>{if(state.checked)return;state.ans.push(+t.dataset.j);say(q.bank[+t.dataset.j],1);sync()})}
+  chk.onclick=()=>{
+   if(state.checked){i++;return draw()}
+   let ok,correct;
+   if(q.k==="mcq"){ok=state.sel===q.a;correct=q.a;app.querySelectorAll(".opt").forEach(b=>{const o=q.o[b.dataset.j];if(o===q.a)b.classList.add("good");else if(o===state.sel)b.classList.add("wrong")})}
+   if(q.k==="type"){const v=norm($("qin").value);ok=q.a.some(a=>norm(a)===v);correct=q.a[0];$("qin").disabled=true}
+   if(q.k==="tiles"){ok=norm(state.ans.map(j=>q.bank[j]).join(" "))===norm(q.a.join(" "));correct=q.a.join(" ")}
+   state.checked=true;if(ok){right++;addXP(10)}
+   const f=$("foot");f.classList.add(ok?"good":"bad");
+   $("fb").innerHTML=ok?`${esc(N(pick(YES,1)[0]))}${q.after?`<small>${esc(q.after)}</small>`:""}`:`${esc(N(pick(NO,1)[0]))}<small>Đáp án đúng: ${esc(correct)}</small>`;
+   const sp=q.after||(q.k==="tiles"?correct:q.say||(q.k==="mcq"&&/[a-z]/i.test(q.a)&&!/[à-ỹ]/i.test(q.a)?(q.q.includes("___")?q.q.replace("___",q.a):q.a):null));
+   if(sp)say(sp,.9);
+   chk.textContent=i+1<qs.length?"Tiếp tục":"Xem kết quả";
+  };
+ };
+ const finish=()=>{
+  const pct=right/qs.length;if(bestId&&pct>(S.best[bestId]||0)){S.best[bestId]=pct;save()}
+  if(pct>=.8)confetti();
+  app.innerHTML=`<div class="quiz fin"><h2>${N(pct>=.8?"Xuất sắc, Thanh!":pct>=.5?"Làm tốt lắm!":"Cố lên nhé!")}</h2><div class="big">${right}/${qs.length}</div><p>+${right*10} XP · ${esc(title)}</p><p class="tip">${pct>=.8?"Em nắm bài rất chắc rồi đó!":pct>=.5?"Ôn lại phần từ vựng một chút là hoàn hảo.":"Mỗi lần làm lại là một lần nhớ lâu hơn. Thử lại nha!"}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">Làm lại</button><button class="btn ghost" id="out">Xong</button></div></div>`;
+  $("again").onclick=()=>quiz(shuffle(qs).map(q=>q.bank?{...q,bank:shuffle(q.bank)}:q.o?{...q,o:shuffle(q.o)}:q),title,bestId);
+  $("out").onclick=()=>go(view.v==="lesson"?view:{v:"home"});
+ };
+ draw();
+}
+
+function match(vs){
+ const set=pick(vs.length>=4?vs:ALLV,Math.min(5,vs.length||5));
+ const L=shuffle(set.map(v=>v.w)),R=shuffle(set.map(v=>v.m));let a=null,b=null,left=set.length,miss=0;
+ app.innerHTML=`<div class="quiz"><div class="qtop"><button class="x" id="qx" aria-label="Thoát">✕</button><b style="flex:1">Ghép cặp từ với nghĩa</b><span class="meta" id="mm"></span></div><p class="tip" style="margin-top:14px">Chọn một từ bên trái, rồi chọn nghĩa đúng bên phải.</p><div class="mgrid"><div class="opts">${L.map(w=>`<button class="opt" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div><div class="opts">${R.map(m=>`<button class="opt" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div></div></div>`;
+ $("qx").onclick=()=>go(view);
+ const test=()=>{if(a===null||b===null)return;const A=app.querySelector(`.opt.sel[data-w]`),B=app.querySelector(`.opt.sel[data-m]`);
+  if(set.find(v=>v.w===a).m===b){A.className=B.className="opt good";setTimeout(()=>{A.classList.add("gone");B.classList.add("gone")},350);addXP(5);if(!--left){setTimeout(()=>{party(miss?"Hoàn thành!":"Hoàn hảo!",miss?`Ghép xong cả ${set.length} cặp. Giỏi lắm Thanh!`:"Không sai cặp nào luôn! Thanh siêu quá!");go(view)},500)}}
+  else{miss++;A.className=B.className="opt wrong";setTimeout(()=>{A.className=B.className="opt"},500)}
+  a=b=null;$("mm").textContent=miss?`Sai ${miss} lần`:""};
+ app.querySelectorAll("[data-w]").forEach(x=>x.onclick=()=>{app.querySelectorAll("[data-w]").forEach(y=>y.classList.remove("sel"));x.classList.add("sel");a=x.dataset.w;say(a,.8);test()});
+ app.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{app.querySelectorAll("[data-m]").forEach(y=>y.classList.remove("sel"));x.classList.add("sel");b=x.dataset.m;test()});
+}
+
+function render(){view.v==="lesson"?lesson():home()}
+const GICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
+let AUTH=null;
+function gate(){document.body.classList.add("locked");$("hi").hidden=$("out").hidden=true;
+ app.innerHTML=`<div class="gate"><h2>Đăng nhập để bắt đầu học</h2><p>Dùng tài khoản Google (Gmail) của bạn. Mỗi người có tiến độ, chuỗi ngày học và điểm danh riêng, không bị trùng với ai.</p><button class="btn gbtn" id="gin">${GICON}Đăng nhập bằng Google</button><p class="tip">Web chỉ lưu tên và tiến độ học của bạn.</p></div>`;
+ $("gin").onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+  AUTH.signInWithPopup(p).catch(e=>{if(/popup-blocked|operation-not-supported|cancelled-popup/.test(e.code||""))AUTH.signInWithRedirect(p);else if(!/popup-closed/.test(e.code||""))toast("Chưa đăng nhập được: "+(e.code||e.message))})}}
+function boot(){
+ const cfg=window.FIREBASE_CONFIG;
+ if(!cfg||!window.firebase){app.innerHTML='<div class="gate"><h2>Web chưa được cấu hình</h2><p>Chủ web cần điền cấu hình Firebase vào file firebase-config.js (xem hướng dẫn trong README).</p></div>';return}
+ firebase.initializeApp(cfg);AUTH=firebase.auth();const fs=firebase.firestore();
+ DB={doc:p=>fs.doc(p)};
+ app.innerHTML='<div class="gate"><h2>Đang kiểm tra tài khoản…</h2></div>';
+ AUTH.getRedirectResult().catch(e=>toast("Chưa đăng nhập được: "+(e.code||e.message)));
+ $("out").onclick=async()=>{await flush();await AUTH.signOut()};
+ AUTH.onAuthStateChanged(async u=>{
+  if(!u){UID=null;ready=false;S=fresh();NAME="bạn";return gate()}
+  UID=u.uid;ready=false;S=fresh();
+  NAME=(u.displayName||"").trim().split(/\s+/).pop()||"bạn";
+  $("hi").textContent="Chào "+NAME+"!";$("hi").hidden=$("out").hidden=false;
+  try{const l=JSON.parse(localStorage.getItem(lkey())||"null");if(l)S=merge(fresh(),l)}catch(e){}
+  try{const snap=await Promise.race([DB.doc(dpath()).get(),new Promise(r=>setTimeout(()=>r(null),10000))]);
+   if(snap){if(snap.exists)S=merge(S,snap.data());if(snap.exists||!snap.metadata.fromCache)ready=true}}catch(e){toast("Không tải được tiến độ: "+(e.code||e.message))}
+  document.body.classList.remove("locked");
+  const h=location.hash.slice(1);view=LESSONS.some(L=>L.id===h)?{v:"lesson",id:h,tab:"vocab"}:{v:"home"};
+  quote();head();render();save();
+ });
+}
+boot();
+addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(LESSONS.some(L=>L.id===k))go({v:"lesson",id:k,tab:"vocab"})});
+}
+</script>
+</body>
+</html>
