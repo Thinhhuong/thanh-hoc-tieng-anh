@@ -2,7 +2,7 @@
 
 Web học tiếng Anh hằng ngày kiểu Duolingo: từ vựng bấm để nghe phát âm, trò chơi, 10 bài tập về nhà (mỗi bài khoảng 10 câu) cho mỗi buổi học, mục tiêu phút mỗi ngày, chuỗi ngày học và điểm danh.
 
-Mỗi người đăng nhập bằng tài khoản Google (Gmail) của mình, nên tiến độ và điểm danh không bị trùng với người khác. Tiến độ được lưu trên Firebase, học trên máy nào cũng giữ nguyên.
+Mỗi người đăng nhập bằng email + mật khẩu (chạy trên mọi điện thoại) hoặc nút Google (tốt nhất trên laptop), nên tiến độ và điểm danh không bị trùng với người khác. Tiến độ được lưu trên Firebase, học trên máy nào cũng giữ nguyên.
 
 ## Các file
 

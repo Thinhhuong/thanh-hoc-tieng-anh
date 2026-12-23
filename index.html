@@ -23,7 +23,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=2"></script>
+<script src="firebase-config.js?v=3"></script>
 </head>
 <body class="locked">
 
@@ -171,7 +171,8 @@ main{padding:22px 0 60px}
 .party h2{font-size:36px;color:var(--pinkd)}
 .cf{position:fixed;top:-20px;width:10px;height:16px;z-index:9;animation:fall 2.6s linear forwards;border-radius:2px}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-.gate{max-width:560px;margin:30px auto;text-align:center;background:var(--soft);border-radius:24px;padding:28px 22px}.gate h2{font-size:30px;color:var(--pinkd);margin-bottom:10px}.gate ol{text-align:start;padding-inline-start:22px}.gate a{color:var(--pinkd);font-weight:800}.gbtn{display:inline-flex;align-items:center;gap:10px;margin:14px 0}.gbtn svg{width:22px;height:22px;background:#fff;border-radius:50%;padding:2px}
+.gate{max-width:560px;margin:30px auto;text-align:center;background:var(--soft);border-radius:24px;padding:28px 22px}.gate h2{font-size:30px;color:var(--pinkd);margin-bottom:10px}.gate ol{text-align:start;padding-inline-start:22px}.gate a{color:var(--pinkd);font-weight:800}.ef{display:grid;gap:8px;text-align:start;margin:16px 0 4px}.ef label{font-weight:700;font-size:15px}.erow{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.erow .btn{flex:1 1 140px}.or{display:flex;align-items:center;gap:10px;color:var(--mute);margin:14px 0 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{display:inline-flex;align-items:center;gap:10px;margin:14px 0}.gbtn svg{width:22px;height:22px;background:#fff;border-radius:50%;padding:2px}
 body.adminv .hero,body.adminv .week,body.locked .hero,body.locked .week,body.locked .bar .chip{display:none!important}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 30px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
@@ -192,7 +193,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 30px}
 .cells i{font-style:normal;border-radius:8px;padding:6px 0;text-align:center;font-size:12px;font-weight:800;background:var(--soft);color:var(--mute)}
 .cells i.ok{background:var(--ok);color:#fff}.cells i.mid{background:var(--sun);color:#4a3000}.cells i.low{background:var(--bad);color:#fff}
 </style>
-<footer>Đăng nhập bằng Google: mỗi tài khoản có tiến độ, chuỗi ngày và điểm danh riêng. Nội dung lấy từ giáo án “Lộ trình học Tiếng Anh”.</footer>
+<footer>Mỗi tài khoản có tiến độ, chuỗi ngày và điểm danh riêng, học được trên mọi thiết bị. Nội dung lấy từ giáo án “Lộ trình học Tiếng Anh”.</footer>
 
 <script>
 {
@@ -616,14 +617,28 @@ function auser(){
 const GICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
 let AUTH=null;
 const INAPP=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line\/|Messenger|MicroMessenger|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
-const ERRS={"auth/popup-blocked":"Trình duyệt đang chặn cửa sổ đăng nhập. Bấm lại nút “Đăng nhập bằng Google” một lần nữa, hoặc cho phép cửa sổ bật lên (pop-up) cho trang này.","auth/popup-closed-by-user":"Cửa sổ đăng nhập đã bị đóng trước khi xong. Bấm lại nút để thử lần nữa.","auth/cancelled-popup-request":"Bấm lại nút để thử lần nữa.","auth/network-request-failed":"Mạng đang yếu hoặc mất kết nối. Kiểm tra mạng rồi thử lại.","auth/unauthorized-domain":"Trang này chưa được cho phép đăng nhập. Báo cô giáo nhé.","auth/web-storage-unsupported":"Trình duyệt đang chặn lưu dữ liệu (chế độ ẩn danh hoặc chặn cookie). Mở bằng Chrome hoặc Safari thường rồi thử lại.","auth/operation-not-supported-in-this-environment":"Trình duyệt này không hỗ trợ đăng nhập Google. Mở bằng Chrome hoặc Safari rồi thử lại."};
+const ERRS={"auth/invalid-credential":"Sai email hoặc mật khẩu. Nếu bạn từng vào bằng nút Google, bấm “Quên mật khẩu?” để tạo mật khẩu cho email đó.","auth/wrong-password":"Sai mật khẩu.","auth/user-not-found":"Email này chưa có tài khoản. Bấm “Tạo tài khoản mới”.","auth/email-already-in-use":"Email này đã có tài khoản. Bấm “Đăng nhập”. Nếu trước đây bạn vào bằng nút Google, bấm “Quên mật khẩu?” để tạo mật khẩu.","auth/invalid-email":"Email không đúng định dạng.","auth/weak-password":"Mật khẩu quá ngắn, cần ít nhất 6 ký tự.","auth/too-many-requests":"Thử sai quá nhiều lần. Đợi vài phút rồi thử lại, hoặc bấm “Quên mật khẩu?”.","auth/missing-password":"Nhập mật khẩu nhé.","auth/popup-blocked":"Trình duyệt đang chặn cửa sổ đăng nhập. Bấm lại nút “Đăng nhập bằng Google” một lần nữa, hoặc cho phép cửa sổ bật lên (pop-up) cho trang này.","auth/popup-closed-by-user":"Cửa sổ đăng nhập đã bị đóng trước khi xong. Bấm lại nút để thử lần nữa.","auth/cancelled-popup-request":"Bấm lại nút để thử lần nữa.","auth/network-request-failed":"Mạng đang yếu hoặc mất kết nối. Kiểm tra mạng rồi thử lại.","auth/unauthorized-domain":"Trang này chưa được cho phép đăng nhập. Báo cô giáo nhé.","auth/web-storage-unsupported":"Trình duyệt đang chặn lưu dữ liệu (chế độ ẩn danh hoặc chặn cookie). Mở bằng Chrome hoặc Safari thường rồi thử lại.","auth/operation-not-supported-in-this-environment":"Trình duyệt này không hỗ trợ đăng nhập Google. Mở bằng Chrome hoặc Safari rồi thử lại."};
 function gate(){document.body.classList.add("locked");$("hi").hidden=$("out").hidden=true;
  const link=location.origin+location.pathname;
- app.innerHTML=INAPP?`<div class="gate"><h2>Mở bằng Chrome hoặc Safari để đăng nhập</h2><p>Bạn đang mở web bên trong một ứng dụng (Zalo, Facebook, Messenger…). Google không cho đăng nhập ở đây.</p><ol><li>Bấm nút <b>⋯</b> hoặc <b>⋮</b> ở góc trên màn hình.</li><li>Chọn <b>Mở bằng trình duyệt</b> (Chrome hoặc Safari).</li></ol><p>Hoặc sao chép link rồi dán vào Chrome/Safari:</p><p><b style="overflow-wrap:anywhere">${esc(link)}</b></p><button class="btn" id="cp">Sao chép link</button></div>`
- :`<div class="gate"><h2>Đăng nhập để bắt đầu học</h2><p>Dùng tài khoản Google (Gmail) của bạn. Cùng một tài khoản học được trên cả laptop và điện thoại, tiến độ tự đồng bộ.</p><button class="btn gbtn" id="gin">${GICON}Đăng nhập bằng Google</button><p id="gerr" style="color:var(--bad);font-weight:700"></p><p class="tip">Web chỉ lưu tên và tiến độ học của bạn.</p></div>`;
- if(INAPP){$("cp").onclick=()=>{navigator.clipboard?.writeText(link).then(()=>toast("Đã sao chép link"),()=>toast("Hãy nhấn giữ link để sao chép"))};return}
+ app.innerHTML=`<div class="gate"><h2>Đăng nhập để bắt đầu học</h2><p>Mỗi người một tài khoản riêng. Cùng một tài khoản học được trên cả laptop và điện thoại, tiến độ tự đồng bộ.</p>
+ <form id="ef" class="ef" novalidate>
+  <label for="em">Email</label><input class="inp" id="em" type="email" autocomplete="username" inputmode="email" placeholder="ten@gmail.com" required>
+  <label for="pw">Mật khẩu (ít nhất 6 ký tự)</label><input class="inp" id="pw" type="password" autocomplete="current-password" minlength="6" required>
+  <div class="erow"><button class="btn" id="ein" type="submit">Đăng nhập</button><button class="btn ghost" id="eup" type="button">Tạo tài khoản mới</button></div>
+  <button class="back" id="efg" type="button">Quên mật khẩu?</button>
+ </form>
+ <p id="gerr" style="color:var(--bad);font-weight:700" role="alert"></p>
+ ${INAPP?`<p class="tip">Muốn đăng nhập bằng Google: bấm <b>⋯</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b> (Chrome/Safari).</p>`:`<div class="or"><span>hoặc</span></div><button class="btn ghost gbtn" id="gin" type="button">${GICON}Đăng nhập bằng Google</button><p class="tip">Nút Google chạy tốt nhất trên laptop. Trên điện thoại nên dùng email và mật khẩu.</p>`}
+ <p class="tip">Lần đầu: nhập email, đặt mật khẩu, bấm <b>Tạo tài khoản mới</b>. Lần sau chỉ cần <b>Đăng nhập</b>.</p></div>`;
+ const err=e=>{const c=e.code||"";$("gerr").textContent=(ERRS[c]||"Chưa đăng nhập được, thử lại nhé.")+(ERRS[c]?"":" (mã lỗi: "+(c||e.message)+")")};
+ const val=()=>{const em=$("em").value.trim(),pw=$("pw").value;if(!/^\S+@\S+\.\S+$/.test(em)){$("gerr").textContent="Nhập đúng địa chỉ email nhé.";return null}if(pw.length<6){$("gerr").textContent="Mật khẩu cần ít nhất 6 ký tự.";return null}$("gerr").textContent="Đang xử lý…";return[em,pw]};
+ $("ef").onsubmit=e=>{e.preventDefault();const v=val();if(v)AUTH.signInWithEmailAndPassword(v[0],v[1]).catch(err)};
+ $("eup").onclick=()=>{const v=val();if(v)AUTH.createUserWithEmailAndPassword(v[0],v[1]).then(c=>{const n=v[0].split("@")[0];return c.user.updateProfile({displayName:n}).then(()=>{ME.name=n;NAME=n;$("hi").textContent="Chào "+n+"!";save()})}).catch(err)};
+ $("efg").onclick=()=>{const em=$("em").value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){$("gerr").textContent="Nhập email trước, rồi bấm Quên mật khẩu.";return}
+  AUTH.sendPasswordResetEmail(em).then(()=>{$("gerr").style.color="var(--ok)";$("gerr").textContent="Đã gửi email đặt mật khẩu tới "+em+". Mở email (xem cả mục Spam), đặt mật khẩu mới rồi quay lại đăng nhập."}).catch(err)};
+ if(INAPP)return;
  $("gin").onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});$("gerr").textContent="";
-  AUTH.signInWithPopup(p).catch(e=>{const c=e.code||"";if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;$("gerr").textContent=(ERRS[c]||"Chưa đăng nhập được. Thử lại hoặc mở bằng Chrome/Safari.")+" (mã lỗi: "+(c||e.message)+")"})}}
+  AUTH.signInWithPopup(p).catch(e=>{const c=e.code||"";if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;$("gerr").textContent=(ERRS[c]||"Chưa đăng nhập được bằng Google. Hãy dùng email và mật khẩu ở trên.")+" (mã lỗi: "+(c||e.message)+")"})}}
 function boot(){
  const cfg=window.FIREBASE_CONFIG;
  if(!cfg||!window.firebase){app.innerHTML='<div class="gate"><h2>Web chưa được cấu hình</h2><p>Chủ web cần điền cấu hình Firebase vào file firebase-config.js (xem hướng dẫn trong README).</p></div>';return}
@@ -633,8 +648,8 @@ function boot(){
  $("out").onclick=async()=>{await flush();await AUTH.signOut()};
  AUTH.onAuthStateChanged(async u=>{
   if(!u){$("adm").hidden=true;IS_ADMIN=false;UID=null;ready=false;S=fresh();NAME="bạn";return gate()}
-  UID=u.uid;ready=false;S=fresh();ME={name:u.displayName||"",email:(u.email||"").toLowerCase()};IS_ADMIN=ADMINS.includes(ME.email);$("adm").hidden=!IS_ADMIN;
-  NAME=(u.displayName||"").trim().split(/\s+/).pop()||"bạn";
+  UID=u.uid;ready=false;S=fresh();ME={name:u.displayName||(u.email||"").split("@")[0],email:(u.email||"").toLowerCase()};IS_ADMIN=ADMINS.includes(ME.email);$("adm").hidden=!IS_ADMIN;
+  NAME=(u.displayName||"").trim().split(/\s+/).pop()||(u.email||"").split("@")[0]||"bạn";
   $("hi").textContent="Chào "+NAME+"!";$("hi").hidden=$("out").hidden=false;
   try{const l=JSON.parse(localStorage.getItem(lkey())||"null");if(l)S=merge(fresh(),l)}catch(e){}
   try{const snap=await Promise.race([DB.doc(dpath()).get(),new Promise(r=>setTimeout(()=>r(null),10000))]);
