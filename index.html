@@ -346,9 +346,10 @@ function merge(a,b){const o={goal:b.goal||a.goal||10,xp:Math.max(a.xp||0,b.xp||0
  for(const k in b.days||{}){const x=o.days[k]||{},y=b.days[k];o.days[k]={sec:Math.max(x.sec||0,y.sec||0),xp:Math.max(x.xp||0,y.xp||0),in:!!(x.in||y.in),goal:!!(x.goal||y.goal)}}
  for(const k in b.learned||{})o.learned[k]=[...new Set([...(o.learned[k]||[]),...b.learned[k]])];
  for(const k in b.best||{})o.best[k]=Math.max(o.best[k]||0,b.best[k]);return o}
-async function flush(){if(writing||!dirty||!DB||!ready)return;writing=true;dirty=false;try{await DB.doc(dpath()).set({...JSON.parse(JSON.stringify(S)),name:ME.name,email:ME.email,updated:Date.now()})}catch(e){}writing=false;if(dirty)flush()}
+async function pull(){if(!DB||!UID)return;try{const snap=await DB.doc(dpath()).get();if(snap.exists)S=merge(S,snap.data());if(snap.exists||!snap.metadata.fromCache)ready=true;return true}catch(e){}}
+async function flush(){if(writing||!dirty||!DB)return;if(!ready&&!await pull())return;writing=true;dirty=false;try{await DB.doc(dpath()).set({...JSON.parse(JSON.stringify(S)),name:ME.name,email:ME.email,updated:Date.now()})}catch(e){}writing=false;if(dirty)flush()}
 const save=()=>{if(!UID)return;try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,1500)};
-addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
+addEventListener("visibilitychange",async()=>{if(document.visibilityState==="hidden")flush();else if(UID&&await pull()){head();if(view.v==="home")render()}});
 const D=()=>S.days[today()]||(S.days[today()]={sec:0,xp:0,in:false,goal:false});
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -614,17 +615,21 @@ function auser(){
 }
 const GICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
 let AUTH=null;
+const INAPP=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line\/|Messenger|MicroMessenger|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
+const ERRS={"auth/popup-blocked":"Trình duyệt đang chặn cửa sổ đăng nhập. Bấm lại nút “Đăng nhập bằng Google” một lần nữa, hoặc cho phép cửa sổ bật lên (pop-up) cho trang này.","auth/popup-closed-by-user":"Cửa sổ đăng nhập đã bị đóng trước khi xong. Bấm lại nút để thử lần nữa.","auth/cancelled-popup-request":"Bấm lại nút để thử lần nữa.","auth/network-request-failed":"Mạng đang yếu hoặc mất kết nối. Kiểm tra mạng rồi thử lại.","auth/unauthorized-domain":"Trang này chưa được cho phép đăng nhập. Báo cô giáo nhé.","auth/web-storage-unsupported":"Trình duyệt đang chặn lưu dữ liệu (chế độ ẩn danh hoặc chặn cookie). Mở bằng Chrome hoặc Safari thường rồi thử lại.","auth/operation-not-supported-in-this-environment":"Trình duyệt này không hỗ trợ đăng nhập Google. Mở bằng Chrome hoặc Safari rồi thử lại."};
 function gate(){document.body.classList.add("locked");$("hi").hidden=$("out").hidden=true;
- app.innerHTML=`<div class="gate"><h2>Đăng nhập để bắt đầu học</h2><p>Dùng tài khoản Google (Gmail) của bạn. Mỗi người có tiến độ, chuỗi ngày học và điểm danh riêng, không bị trùng với ai.</p><button class="btn gbtn" id="gin">${GICON}Đăng nhập bằng Google</button><p class="tip">Web chỉ lưu tên và tiến độ học của bạn.</p></div>`;
- $("gin").onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
-  AUTH.signInWithPopup(p).catch(e=>{if(/popup-blocked|operation-not-supported|cancelled-popup/.test(e.code||""))AUTH.signInWithRedirect(p);else if(!/popup-closed/.test(e.code||""))toast("Chưa đăng nhập được: "+(e.code||e.message))})}}
+ const link=location.origin+location.pathname;
+ app.innerHTML=INAPP?`<div class="gate"><h2>Mở bằng Chrome hoặc Safari để đăng nhập</h2><p>Bạn đang mở web bên trong một ứng dụng (Zalo, Facebook, Messenger…). Google không cho đăng nhập ở đây.</p><ol><li>Bấm nút <b>⋯</b> hoặc <b>⋮</b> ở góc trên màn hình.</li><li>Chọn <b>Mở bằng trình duyệt</b> (Chrome hoặc Safari).</li></ol><p>Hoặc sao chép link rồi dán vào Chrome/Safari:</p><p><b style="overflow-wrap:anywhere">${esc(link)}</b></p><button class="btn" id="cp">Sao chép link</button></div>`
+ :`<div class="gate"><h2>Đăng nhập để bắt đầu học</h2><p>Dùng tài khoản Google (Gmail) của bạn. Cùng một tài khoản học được trên cả laptop và điện thoại, tiến độ tự đồng bộ.</p><button class="btn gbtn" id="gin">${GICON}Đăng nhập bằng Google</button><p id="gerr" style="color:var(--bad);font-weight:700"></p><p class="tip">Web chỉ lưu tên và tiến độ học của bạn.</p></div>`;
+ if(INAPP){$("cp").onclick=()=>{navigator.clipboard?.writeText(link).then(()=>toast("Đã sao chép link"),()=>toast("Hãy nhấn giữ link để sao chép"))};return}
+ $("gin").onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});$("gerr").textContent="";
+  AUTH.signInWithPopup(p).catch(e=>{const c=e.code||"";if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;$("gerr").textContent=(ERRS[c]||"Chưa đăng nhập được. Thử lại hoặc mở bằng Chrome/Safari.")+" (mã lỗi: "+(c||e.message)+")"})}}
 function boot(){
  const cfg=window.FIREBASE_CONFIG;
  if(!cfg||!window.firebase){app.innerHTML='<div class="gate"><h2>Web chưa được cấu hình</h2><p>Chủ web cần điền cấu hình Firebase vào file firebase-config.js (xem hướng dẫn trong README).</p></div>';return}
  firebase.initializeApp(cfg);AUTH=firebase.auth();const fs=firebase.firestore();FS=fs;
  DB={doc:p=>fs.doc(p)};
  app.innerHTML='<div class="gate"><h2>Đang kiểm tra tài khoản…</h2></div>';
- AUTH.getRedirectResult().catch(e=>toast("Chưa đăng nhập được: "+(e.code||e.message)));
  $("out").onclick=async()=>{await flush();await AUTH.signOut()};
  AUTH.onAuthStateChanged(async u=>{
   if(!u){$("adm").hidden=true;IS_ADMIN=false;UID=null;ready=false;S=fresh();NAME="bạn";return gate()}
