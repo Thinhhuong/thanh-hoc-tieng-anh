@@ -313,7 +313,96 @@ ex:[{"t": "mcq", "q": "I buy fresh apples at the street ___.", "o": ["market", "
 grammar:[{h:"Ba mẫu câu cần nhớ",f:["It is a + (thing)","I have a + (thing)","This is my + (thing)"],ex:[["It is a book.","Nó là một quyển sách."],["I have a pink room.","Tôi có một căn phòng màu hồng."],["This is my hat.","Đây là cái mũ của tôi."]]}],
 g:{"it": ["book", "ball", "cake", "cup", "new book"], "have": ["a cup", "a cat", "a pink room", "a big car"], "dem": [["hat", "hats"], ["bag", "bags"], ["apple", "apples"]], "be": ["in the park", "at the street market", "in the dining room"], "ps": [["play", "plays", "volleyball in the park"], ["buy", "buys", "apples at the street market"]]},
 nv:[["delicious", "/dɪˈlɪʃəs/", "ngon", "The cake is delicious.", "Cái bánh rất ngon."], ["new", "/njuː/", "mới", "It is a new book.", "Nó là một quyển sách mới."], ["small", "/smɔːl/", "nhỏ", "She has a small cat.", "Cô ấy có một con mèo nhỏ."], ["favorite", "/ˈfeɪvərɪt/", "yêu thích nhất", "This is my favorite hat.", "Đây là cái mũ yêu thích nhất của tôi."]],
-ex:[{"t": "mcq", "q": "Look! That ___ is sleeping under the tree.", "o": ["cat", "bag"], "a": "cat"}, {"t": "mcq", "q": "“delicious” nghĩa là gì?", "o": ["ngon", "mới", "nhỏ", "yêu thích nhất"], "a": "ngon"}, {"t": "mcq", "q": "We ___ at the street market.", "o": ["am", "are"], "a": "are"}, {"t": "mcq", "q": "It ___ a new book.", "o": ["is", "are"], "a": "is"}, {"t": "type", "q": "She ___ (have) a small cat.", "a": ["has"]}, {"t": "fix", "q": "We watches the joggers in the park.", "a": "We watch the joggers in the park.", "o": ["We watchs the joggers in the park."]}, {"t": "order", "a": "This is my favorite hat"}, {"t": "tr", "vi": "Tôi có một chiếc cốc trong phòng ăn.", "a": "I have a cup in the dining room", "x": ["has", "cake"]}, {"t": "tr", "vi": "Cô ấy mua một quả táo ở chợ đường phố.", "a": "She buys an apple at the street market", "x": ["buy", "a"]}, {"t": "listen", "a": "My favorite cake is delicious.", "o": ["My favorite cake is small.", "My favorite cakes is delicious."]}]}
+ex:[{"t": "mcq", "q": "Look! That ___ is sleeping under the tree.", "o": ["cat", "bag"], "a": "cat"}, {"t": "mcq", "q": "“delicious” nghĩa là gì?", "o": ["ngon", "mới", "nhỏ", "yêu thích nhất"], "a": "ngon"}, {"t": "mcq", "q": "We ___ at the street market.", "o": ["am", "are"], "a": "are"}, {"t": "mcq", "q": "It ___ a new book.", "o": ["is", "are"], "a": "is"}, {"t": "type", "q": "She ___ (have) a small cat.", "a": ["has"]}, {"t": "fix", "q": "We watches the joggers in the park.", "a": "We watch the joggers in the park.", "o": ["We watchs the joggers in the park."]}, {"t": "order", "a": "This is my favorite hat"}, {"t": "tr", "vi": "Tôi có một chiếc cốc trong phòng ăn.", "a": "I have a cup in the dining room", "x": ["has", "cake"]}, {"t": "tr", "vi": "Cô ấy mua một quả táo ở chợ đường phố.", "a": "She buys an apple at the street market", "x": ["buy", "a"]}, {"t": "listen", "a": "My favorite cake is delicious.", "o": ["My favorite cake is small.", "My favorite cakes is delicious."]}]},
+{id:"bedroom",n:"Bài 4",title:"In the Bedroom",vi:"Trong phòng ngủ",
+vocab:[
+["desk","/desk/","bàn học, bàn làm việc (cho 1 người)","I study at my desk.","Tôi học ở bàn học của tôi."],
+["table","/ˈteɪbl/","cái bàn (dùng chung: bàn ăn, bàn trà)","We eat dinner at the table.","Chúng tôi ăn tối ở bàn."],
+["dog","/dɒɡ/","con chó","I have a dog.","Tôi có một con chó."],
+["cat","/kæt/","con mèo","Nam has a small cat.","Nam có một con mèo nhỏ."],
+["door","/dɔː/","cánh cửa","It is a big door.","Nó là một cánh cửa lớn."],
+["name","/neɪm/","tên","My name is Thanh.","Tên tôi là Thanh."],
+["full","/fʊl/","đầy đủ","My full name is Le Huyen Thanh.","Tên đầy đủ của tôi là Lê Huyền Thanh."],
+["friend","/frend/","bạn bè","This is my friend.","Đây là bạn của tôi."],
+["my","/maɪ/","của tôi","This is my dog.","Đây là con chó của tôi."],
+["his","/hɪz/","của anh ấy","His name is Nam.","Tên anh ấy là Nam."],
+["her","/hɜː/","của cô ấy","That is her cat.","Đó là con mèo của cô ấy."],
+["our","/ˈaʊə/","của chúng tôi","This is our bedroom.","Đây là phòng ngủ của chúng tôi."],
+["their","/ðeə/","của họ","Those are their books.","Kia là những quyển sách của họ."]],
+g:{"art":["apple","book","orange","dog","egg","cat","umbrella","desk","ice cream","door"],"poss":["dog","cat","bed","desk","friend"],"dem":[["dog","dogs"],["cat","cats"],["book","books"],["pillow","pillows"],["desk","desks"]],"have":["a dog","a small cat","a big bed","a new desk"]},
+nv:[["bed","/bed/","cái giường","My cat sleeps on my bed.","Con mèo của tôi ngủ trên giường của tôi."],["pillow","/ˈpɪləʊ/","cái gối","This is my pink pillow.","Đây là cái gối màu hồng của tôi."],["lamp","/læmp/","cái đèn","There is a lamp on the desk.","Có một cái đèn trên bàn học."],["window","/ˈwɪndəʊ/","cửa sổ","My bedroom has a big window.","Phòng ngủ của tôi có một cửa sổ lớn."]],
+grammar:[
+{h:"Mạo từ a / an + danh từ",f:["a + từ bắt đầu bằng phụ âm: a book, a dog","an + từ bắt đầu bằng nguyên âm (a, e, i, o, u): an apple, an orange","a + tính từ + danh từ = cụm danh từ: a beautiful book"],ex:[["It is an apple.","Nó là một quả táo."],["A book is on the table.","Một quyển sách ở trên bàn."],["It is a beautiful book.","Nó là một quyển sách đẹp."]]},
+{h:"Số ít → số nhiều",f:["The book is on the table.","→ These books are on the table."],ex:[["The book is on the table.","Quyển sách ở trên bàn."],["These books are on the table.","Những quyển sách này ở trên bàn."]]},
+{h:"Giới thiệu tên",f:["I am + tên","My name is + tên","My full name is + họ tên đầy đủ","This is + tên / This is my friend."],ex:[["I am Thanh.","Tôi là Thanh."],["My name is Thanh.","Tên tôi là Thanh."],["My full name is Le Huyen Thanh.","Tên đầy đủ của tôi là Lê Huyền Thanh."],["This is my friend. His name is Nam.","Đây là bạn tôi. Tên bạn ấy là Nam."]]},
+{h:"Tính từ sở hữu",f:["I → my","you → your","he → his","she → her","we → our","they → their"],ex:[["She has a cat. Her cat is small.","Cô ấy có một con mèo. Con mèo của cô ấy nhỏ."],["They have a dog. Their dog is big.","Họ có một con chó. Con chó của họ to."]]},
+{h:"This is my + (danh từ)",f:["This / That is my + 1 thứ","These / Those are my + nhiều thứ"],ex:[["This is my dog.","Đây là con chó của tôi."],["These are my dogs.","Đây là những con chó của tôi."],["That is her cat.","Đó là con mèo của cô ấy."],["Those are his cats.","Kia là những con mèo của anh ấy."]]},
+{h:"There is = có",f:["There is a + (danh từ)"],ex:[["There is a pen on the desk.","Có một cây bút trên bàn học."],["There is a lamp in my bedroom.","Có một cái đèn trong phòng ngủ của tôi."]]}],
+ex:[
+{t:"mcq",q:"I have ___ apple.",o:["a","an"],a:"an"},
+{t:"mcq",q:"She is my friend. ___ name is Lan.",o:["Her","His","My"],a:"Her"},
+{t:"mcq",q:"Nam is my friend. ___ name is Nam.",o:["His","Her","Their"],a:"His"},
+{t:"mcq",q:"These ___ my dogs.",o:["is","are"],a:"are"},
+{t:"type",q:"My ___ name is Le Huyen Thanh. (đầy đủ)",a:["full"]},
+{t:"type",q:"There ___ a pen on the desk. (be)",a:["is"]},
+{t:"type",q:"That is her cat. → Those are her ___.",a:["cats"]},
+{t:"fix",q:"It is a apple.",a:"It is an apple.",o:["It is an apples."]},
+{t:"fix",q:"This are my friend.",a:"This is my friend.",o:["These is my friend."]},
+{t:"fix",q:"My name are Thanh.",a:"My name is Thanh.",o:["My name am Thanh."]},
+{t:"order",a:"My full name is Le Huyen Thanh"},
+{t:"order",a:"This is my friend"},
+{t:"tr",vi:"Tên tôi là Thanh.",a:"My name is Thanh",x:["I","am","His"]},
+{t:"tr",vi:"Có một cái đèn trên bàn học.",a:"There is a lamp on the desk",x:["are","table","an"]},
+{t:"listen",a:"Those are his cats.",o:["Those are her cats.","These are his cats."]}]},
+
+{id:"fish-chip-shop",n:"Bài 5",title:"At the Fish and Chip Shop",vi:"Ở cửa hàng cá và khoai tây chiên",
+vocab:[
+["fish","/fɪʃ/","cá","I like fish.","Tôi thích cá."],
+["chips","/tʃɪps/","khoai tây chiên (số ít: a chip)","I like chips.","Tôi thích khoai tây chiên."],
+["shop","/ʃɒp/","cửa hàng","This is a small shop.","Đây là một cửa hàng nhỏ."],
+["at","/æt/","ở, tại","We are at the shop.","Chúng tôi đang ở cửa hàng."],
+["fish and chip shop","/ˌfɪʃ ən ˈtʃɪp ʃɒp/","cửa hàng cá và khoai tây chiên","We are at the fish and chip shop.","Chúng tôi đang ở cửa hàng cá và khoai tây chiên."],
+["milk","/mɪlk/","sữa","I like milk.","Tôi thích sữa."],
+["beautiful","/ˈbjuːtɪfl/","đẹp","She has a beautiful and small cat.","Cô ấy có một con mèo đẹp và nhỏ."],
+["small","/smɔːl/","nhỏ","I like small cats.","Tôi thích những con mèo nhỏ."],
+["big","/bɪɡ/","to, lớn","I like big and beautiful dogs.","Tôi thích những con chó to và đẹp."]],
+g:{"like":[["chip","chips"],["cat","cats"],["dog","dogs"],["apple","apples"],["banana","bananas"],["milk","milk"]],"ps":[["like","likes","chips"],["like","likes","milk"],["eat","eats","fish and chips"],["drink","drinks","milk every morning"]],"be":["at the fish and chip shop","hungry"]},
+nv:[["hungry","/ˈhʌŋɡri/","đói","I am hungry.","Tôi đói."],["juice","/dʒuːs/","nước ép","I like orange juice.","Tôi thích nước cam ép."],["hot","/hɒt/","nóng","The chips are hot.","Khoai tây chiên còn nóng."],["bread","/bred/","bánh mì","She eats bread for breakfast.","Cô ấy ăn bánh mì vào bữa sáng."]],
+grammar:[
+{h:"Tôi thích: I like + danh từ",f:["I like + danh từ số nhiều: I like chips, I like cats","I like + danh từ không đếm được: I like milk, I like fish"],ex:[["I like chips.","Tôi thích khoai tây chiên."],["I like milk.","Tôi thích sữa."],["I like cats.","Tôi thích mèo."]]},
+{h:"Tính từ đứng trước danh từ",f:["a + tính từ + danh từ: a small cat","nối 2 tính từ bằng and: a beautiful and small cat"],ex:[["She has a beautiful and small cat.","Cô ấy có một con mèo đẹp và nhỏ."],["I like big and beautiful dogs.","Tôi thích những con chó to và đẹp."]]},
+{h:"He / She likes …",f:["I / You / We / They + like","He / She + likes","Phủ định: don't like / doesn't like","Câu hỏi: Do you like …? / Does she like …?"],ex:[["She likes milk.","Cô ấy thích sữa."],["He doesn't like fish.","Anh ấy không thích cá."],["Do you like chips?","Bạn có thích khoai tây chiên không?"]]},
+{h:"at = ở, tại (một địa điểm)",f:["at the shop","at the fish and chip shop","at school"],ex:[["We are at the fish and chip shop.","Chúng tôi đang ở cửa hàng cá và khoai tây chiên."]]}],
+ex:[
+{t:"mcq",q:"I like ___.",o:["chips","a chip"],a:"chips"},
+{t:"mcq",q:"She ___ milk.",o:["like","likes"],a:"likes"},
+{t:"mcq",q:"We are ___ the fish and chip shop.",o:["at","of"],a:"at"},
+{t:"mcq",q:"___ you like fish and chips?",o:["Do","Does"],a:"Do"},
+{t:"type",q:"My brother ___ (like) chips.",a:["likes"]},
+{t:"type",q:"I ___ (not / like) milk.",a:["do not like","don't like"]},
+{t:"fix",q:"I like a chips.",a:"I like chips.",o:["I likes chips."]},
+{t:"fix",q:"She like milk.",a:"She likes milk.",o:["She liking milk."]},
+{t:"order",a:"She has a beautiful and small cat"},
+{t:"order",a:"We are at the fish and chip shop"},
+{t:"tr",vi:"Tôi thích sữa.",a:"I like milk",x:["likes","a","fish"]},
+{t:"tr",vi:"Anh ấy thích cá và khoai tây chiên.",a:"He likes fish and chips",x:["like","chip","She"]},
+{t:"listen",a:"I like big and beautiful dogs.",o:["I like big and beautiful cats.","I like small and beautiful dogs."]}]},
+
+{id:"review-4-5",n:"Ôn tập",title:"Review: Bài 4 – 5",vi:"Ôn tập tổng hợp Bài 4, 5",from:["bedroom","fish-chip-shop"],
+g:{"art":["apple","egg","book","orange","cat","ice cream"],"poss":["dog","cat","friend"],"like":[["chip","chips"],["dog","dogs"],["milk","milk"]],"dem":[["dog","dogs"],["cat","cats"]],"be":["at the fish and chip shop","in my bedroom"]},
+nv:[["sandwich","/ˈsænwɪdʒ/","bánh mì kẹp","I have a sandwich for lunch.","Tôi ăn bánh mì kẹp vào bữa trưa."],["water","/ˈwɔːtə/","nước","I drink water every day.","Tôi uống nước mỗi ngày."],["sofa","/ˈsəʊfə/","ghế sofa","My dog sleeps on the sofa.","Con chó của tôi ngủ trên ghế sofa."],["cookie","/ˈkʊki/","bánh quy","She likes cookies.","Cô ấy thích bánh quy."]],
+grammar:[{h:"Các mẫu câu cần nhớ",f:["a / an + danh từ","My name is … / This is my friend.","my, your, his, her, our, their","There is a + danh từ","I like + danh từ số nhiều / không đếm được"],ex:[["It is an apple.","Nó là một quả táo."],["This is my friend. Her name is Lan.","Đây là bạn tôi. Tên bạn ấy là Lan."],["There is a lamp on the desk.","Có một cái đèn trên bàn học."],["I like chips and milk.","Tôi thích khoai tây chiên và sữa."]]}],
+ex:[
+{t:"mcq",q:"I have ___ orange.",o:["a","an"],a:"an"},
+{t:"mcq",q:"They have a dog. ___ dog is big.",o:["Their","Our","His"],a:"Their"},
+{t:"mcq",q:"He ___ fish and chips.",o:["like","likes"],a:"likes"},
+{t:"type",q:"There ___ a cat on my bed. (be)",a:["is"]},
+{t:"fix",q:"I like a milk.",a:"I like milk.",o:["I likes milk."]},
+{t:"fix",q:"That is my cats.",a:"Those are my cats.",o:["Those is my cats."]},
+{t:"order",a:"There is a lamp on the desk"},
+{t:"tr",vi:"Đây là bạn tôi. Tên bạn ấy là Nam.",a:"This is my friend. His name is Nam",x:["Her","are"]},
+{t:"listen",a:"There is a sandwich on the table.",o:["There is a sandwich on the bed.","There are sandwiches on the table."]}]}
+
 ];
 /* ======== HẾT PHẦN NỘI DUNG ======== */
 
@@ -491,6 +580,17 @@ function gram(L){
  (g.it||[]).forEach(x=>{const ok=`It is a ${x}.`;P.sent.push(ok);
   P.mcq.push(mc(`It ___ a ${x}.`,["is","are","am"],"is"));P.type.push(ty(`It ___ (be) a ${x}.`,["is"],"Điền am, is hoặc are"));
   P.fix.push(fixQ(`It are a ${x}.`,ok,[`It am a ${x}.`]))});
+ (g.art||[]).forEach(w=>{const ar=/^[aeiou]/.test(w)?"an":"a",wr=ar==="a"?"an":"a",ok=`It is ${ar} ${w}.`;P.sent.push(ok);
+  P.mcq.push(mc(`It is ___ ${w}.`,["a","an"],ar),mc(`I have ___ ${w}.`,["a","an"],ar));P.type.push(ty(`It is ___ ${w}. (a / an)`,[ar],"Điền a hoặc an"));
+  P.fix.push(fixQ(`It is ${wr} ${w}.`,ok,[`It are ${ar} ${w}.`]))});
+ const POS=[["I","my",1],["He","his",3],["She","her",3],["We","our",2],["They","their",2],["You","your",2],["Nam","his",3],["Lan","her",3]];
+ (g.poss||[]).forEach(n=>pick(POS,2).forEach(([S,p,per])=>{const hv=per===3?"has":"have",adj=pick(["big","small","beautiful","new"],1)[0],ok=`${S} ${hv} a ${n}. ${cap(p)} ${n} is ${adj}.`;P.sent.push(ok);
+  const o=[p,...pick(["my","his","her","our","their","your"].filter(x=>x!==p),2)].map(cap);
+  P.mcq.push(mc(`${S} ${hv} a ${n}. ___ ${n} is ${adj}.`,o,cap(p),"Chọn tính từ sở hữu đúng"));
+  P.type.push(ty(`${S} ${hv} a ${n}. ___ ${n} is ${adj}. (${S==="Nam"||S==="Lan"||S==="I"?S:S.toLowerCase()} → ?)`,[p],"Điền tính từ sở hữu"))}));
+ (g.like||[]).forEach(([a1,b1])=>{const unc=a1===b1;sub(2).forEach(s=>{const t=s[1]===3,lk=t?"likes":"like",ok=`${s[0]} ${lk} ${b1}.`;P.sent.push(ok);
+  P.mcq.push(mc(`${s[0]} ${lk} ___.`,[b1,"a "+a1],b1));
+  P.fix.push(fixQ(`${s[0]} ${lk} a ${a1}${unc?"":"s"}.`,ok,[`${s[0]} ${t?"like":"likes"} ${b1}.`]))})});
  (g.dem||[]).forEach(([a,b])=>{const far=Math.random()<.5,D1=far?"That":"This",D2=far?"Those":"These";
   P.sent.push(`${D1} is my ${a}.`,`${D2} are my ${b}.`);
   P.mcq.push(mc(`___ is my ${a}.`,[D1,D2],D1),mc(`___ are my ${b}.`,[D1,D2],D2),mc(`${D2} ___ my ${b}.`,["is","are"],"are"));
