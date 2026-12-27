@@ -32,5 +32,8 @@ Mỗi người đăng nhập bằng email + mật khẩu (chạy trên mọi đi
 Đăng nhập bằng email admin sẽ thấy nút **Quản lý** ở đầu trang: danh sách học viên, chuỗi ngày, điểm danh hôm nay, số phút học, điểm từng bài tập về nhà và lịch điểm danh 5 tuần.
 Danh sách email admin nằm ở 2 chỗ, phải sửa cả hai: biến `ADMINS` trong `index.html` và luật trong `firestore.rules` (dán lại vào Firestore → Rules → Publish).
 
+## Đề thi thử B1
+Nội dung nằm trong `b1-data.js` (mảng `B1_TESTS`): Writing Task 1 (viết thư), Task 2 (bài luận), Speaking 3 phần, kèm bài mẫu và mẫu câu. Bài viết học viên nộp được lưu theo tài khoản và hiện trong trang Quản lý. Thêm đề mới: thêm phần tử vào cuối mảng, giữ nguyên `id` các đề cũ.
+
 ## Thêm bài học mới
 Thêm một phần tử vào cuối mảng `LESSONS` trong `index.html` (cùng cấu trúc các bài có sẵn: `vocab`, `nv` từ mới, `grammar`, `g` mẫu ngữ pháp để tự sinh bài tập, `ex` bài tập soạn sẵn). 10 bài tập về nhà của mỗi buổi được tạo tự động từ các phần này.

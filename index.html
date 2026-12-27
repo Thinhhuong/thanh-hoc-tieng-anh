@@ -30,6 +30,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=3"></script>
+<script src="b1-data.js?v=1"></script>
 </head>
 <body class="locked">
 
@@ -181,6 +182,18 @@ main{padding:22px 0 60px}
 .gbtn{display:inline-flex;align-items:center;gap:10px;margin:14px 0}.gbtn svg{width:22px;height:22px;background:#fff;border-radius:50%;padding:2px}
 body.adminv .hero,body.adminv .week,body.locked .hero,body.locked .week,body.locked .bar .chip{display:none!important}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 30px}
+.b1c{background:var(--pink);color:#fff}.b1c p{color:#ffffffcc!important}.b1c .btn{background:#fff;color:var(--pink);box-shadow:0 4px 0 #6e1215}
+.prompt{white-space:pre-wrap;font-size:17px;line-height:1.6}
+.tagc{font:700 13px "Be Vietnam Pro",sans-serif;background:var(--soft);color:var(--pinkd);border-radius:8px;padding:2px 8px;vertical-align:middle}
+.tmr{font:800 20px "Be Vietnam Pro",sans-serif;color:var(--pinkd)}.tmr.low{color:var(--bad)}
+.wta{font:400 17px/1.6 "Be Vietnam Pro",sans-serif;resize:vertical;margin:8px 0}
+details.gd{margin:10px 0;background:var(--soft);border-radius:14px;padding:8px 14px}details.gd summary{cursor:pointer;font-weight:800;color:var(--pinkd);min-height:32px;display:flex;align-items:center}
+details.gd ul{margin:6px 0;padding-inline-start:20px}details.gd .ex{background:var(--card)}
+.qs{list-style:none;padding:0;margin:6px 0}.qs li{display:flex;gap:10px;align-items:center;padding:4px 0}
+.say.sm{width:34px;height:34px;min-height:34px;display:inline-grid;vertical-align:middle}.say.sm svg{width:16px;height:16px}
+.opts3,.mind{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.opts3 span,.mind span{background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700}
+.mind b{flex-basis:100%;text-align:center;background:var(--pink);color:#fff;border-radius:12px;padding:8px}
+.rec.on{background:var(--bad);color:#fff}.recs audio{display:block;width:100%;margin-top:8px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
 .kpi{background:var(--soft);border-radius:18px;padding:14px 16px}.kpi b{display:block;font:800 32px/1.1 "Be Vietnam Pro",sans-serif;color:var(--pinkd)}.kpi span{font-size:14px;color:var(--mute);font-weight:700}
 .ulist{display:grid;gap:10px}
@@ -435,10 +448,11 @@ let NAME="bạn",ME={name:"",email:""},FS=null,IS_ADMIN=false;
 const ADMINS=["thinhhuong0116@gmail.com","vothingochuong101@gmail.com"];const N=t=>String(t).replace(/Thanh/g,NAME);
 const today=()=>dkey(new Date());
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const fresh=()=>({goal:10,xp:0,days:{},learned:{},best:{}});
+const fresh=()=>({goal:10,xp:0,days:{},learned:{},best:{},b1:{}});
 let S=fresh(),UID=null,DB=null,ready=false,saveT=null,writing=false,dirty=false;
 const lkey=()=>"thanh-en-v1:"+UID, dpath=()=>"users/"+UID;
-function merge(a,b){const o={goal:b.goal||a.goal||10,xp:Math.max(a.xp||0,b.xp||0),days:{...a.days},learned:{...a.learned},best:{...a.best}};
+function merge(a,b){const o={goal:b.goal||a.goal||10,xp:Math.max(a.xp||0,b.xp||0),days:{...a.days},learned:{...a.learned},best:{...a.best},b1:JSON.parse(JSON.stringify(a.b1||{}))};
+ for(const t in b.b1||{}){const x=o.b1[t]||(o.b1[t]={}),y=b.b1[t];for(const k of["w1","w2"])if(y[k]&&(!x[k]||(y[k].ts||0)>(x[k].ts||0)))x[k]=y[k];if(y.sp){x.sp=x.sp||{};for(const p in y.sp)x.sp[p]=Math.max(x.sp[p]||0,y.sp[p])}}
  for(const k in b.days||{}){const x=o.days[k]||{},y=b.days[k];o.days[k]={sec:Math.max(x.sec||0,y.sec||0),xp:Math.max(x.xp||0,y.xp||0),in:!!(x.in||y.in),goal:!!(x.goal||y.goal)}}
  for(const k in b.learned||{})o.learned[k]=[...new Set([...(o.learned[k]||[]),...b.learned[k]])];
  for(const k in b.best||{})o.best[k]=Math.max(o.best[k]||0,b.best[k]);return o}
@@ -499,15 +513,17 @@ setInterval(()=>{if(!UID||document.visibilityState!=="visible"||Date.now()-last>
 /* ======== Màn hình ======== */
 const app=$("app");
 let view={v:"home"};
-function go(v){view=v;render();scrollTo({top:v.v==="home"?0:$("app").offsetTop-10,behavior:"smooth"});try{history.replaceState(null,"",v.v==="lesson"?"#"+v.id:location.pathname+location.search)}catch(e){}}
+function go(v){stopTimer();stopRec();view=v;render();scrollTo({top:v.v==="home"?0:$("app").offsetTop-10,behavior:"smooth"});try{history.replaceState(null,"",v.v==="lesson"?"#"+v.id:location.pathname+location.search)}catch(e){}}
 function prog(L){const vs=vocabOf(L),l=(S.learned[L.id]||[]).length;let t=0;for(let i=0;i<10;i++)t+=S.best[L.id+"#"+i]||0;return Math.round(Math.min(1,l/(vs.length||1))*30+t/10*70)}
 
 function home(){
  const latest=LESSONS[LESSONS.length-1];
- app.innerHTML=`<section class="daily"><div><h2>Bài tập hôm nay</h2><p>10 câu trộn từ bài mới nhất và các bài cũ — khoảng 5 phút.</p></div><button class="btn" id="dq">Bắt đầu học</button></section>
+ app.innerHTML=`<section class="daily b1c"><div><h2>Đề thi thử B1</h2><p>${(window.B1_TESTS||[]).length} đề: Viết thư, Bài luận và Nói 3 phần, có bấm giờ và bài mẫu.</p></div><button class="btn" id="b1go">Vào luyện đề</button></section>
+ <section class="daily"><div><h2>Bài tập hôm nay</h2><p>10 câu trộn từ bài mới nhất và các bài cũ — khoảng 5 phút.</p></div><button class="btn" id="dq">Bắt đầu học</button></section>
  <h2 class="sec">Các bài học</h2>
  <div class="grid">${LESSONS.map((L,i)=>{const p=prog(L);return`<button class="lcard" data-i="${i}"><span class="lnum">${esc(L.n)}</span><h3>${esc(L.title)}</h3><span class="vi">${esc(L.vi)}</span><span class="meta">${vocabOf(L).length} từ vựng · 10 bài tập về nhà</span><span class="pbar"><i style="width:${p}%"></i></span><span class="meta">Tiến độ ${p}%</span></button>`}).join("")}</div>`;
  $("dq").onclick=()=>{const qs=[...pick(latest.ex,4).map(q=>mk(q,latest))];shuffle(LESSONS).slice(0,3).forEach(L=>qs.push(mk(pick(L.ex,1)[0],L)));qs.push(...gen(vocabOf(latest).length?vocabOf(latest):ALLV,3));quiz(shuffle(qs).slice(0,10),"Bài tập hôm nay",null)};
+ $("b1go").onclick=()=>go({v:"b1"});
  app.querySelectorAll(".lcard").forEach(b=>b.onclick=()=>go({v:"lesson",id:LESSONS[b.dataset.i].id,tab:"vocab"}));
 }
 
@@ -685,8 +701,77 @@ function match(vs){
  app.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{app.querySelectorAll("[data-m]").forEach(y=>y.classList.remove("sel"));x.classList.add("sel");b=x.dataset.m;test()});
 }
 
-function render(){document.body.classList.toggle("adminv",/^a/.test(view.v)&&IS_ADMIN);view.v==="admin"&&IS_ADMIN?admin():view.v==="auser"&&IS_ADMIN?auser():view.v==="lesson"?lesson():home()}
+function render(){document.body.classList.toggle("adminv",(/^a/.test(view.v)&&IS_ADMIN)||/^b1/.test(view.v));view.v==="admin"&&IS_ADMIN?admin():view.v==="auser"&&IS_ADMIN?auser():view.v==="b1"?b1list():view.v==="b1t"?b1test():view.v==="lesson"?lesson():home()}
 $("adm").onclick=()=>go({v:"admin"});
+
+
+/* ======== ĐỀ THI THỬ B1 ======== */
+const BT=()=>window.B1_TESTS||[],G=()=>window.B1_GUIDE||{};
+const wc=t=>(String(t||"").trim().match(/\S+/g)||[]).length;
+let TMR=null,REC=null;
+function stopTimer(){if(TMR){clearInterval(TMR);TMR=null}}
+function stopRec(){try{if(REC&&REC.state==="recording")REC.stop()}catch(e){}}
+function timer(el,secs,label,next){stopTimer();let left=secs;const show=()=>{el.textContent=label+" "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");el.classList.toggle("low",left<=30)};show();
+ TMR=setInterval(()=>{left--;show();if(left<=0){stopTimer();el.textContent=label+": hết giờ!";toast(label+": hết giờ!");if(next)next()}},1000)}
+async function rec(btn,box){if(REC&&REC.state==="recording"){REC.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder)return toast("Trình duyệt này chưa hỗ trợ ghi âm. Thử Chrome hoặc Safari mới nhất.");
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];REC=new MediaRecorder(st);REC.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  REC.onstop=()=>{st.getTracks().forEach(t=>t.stop());const a=document.createElement("audio");a.controls=true;a.src=URL.createObjectURL(new Blob(ch,{type:REC.mimeType||"audio/webm"}));box.prepend(a);btn.textContent="🎙 Ghi âm lại";btn.classList.remove("on");REC=null};
+  REC.start();btn.textContent="⏹ Dừng ghi âm";btn.classList.add("on")}catch(e){toast("Không mở được micro. Hãy cho phép dùng micro cho trang này.")}}
+const b1d=id=>S.b1[id]||(S.b1[id]={});
+function b1status(id,src){const d=(src||S).b1&&(src||S).b1[id]||{},sp=d.sp||{};return{w1:!!(d.w1&&d.w1.done),w2:!!(d.w2&&d.w2.done),sp:["p1","p2","p3"].filter(p=>sp[p]).length}}
+function b1list(){
+ app.innerHTML=`<div class="lhead"><button class="back" id="bk">← Trang học</button><h2>Đề thi thử B1</h2></div>
+ <p class="tip">Mỗi đề gồm: <b>Writing Task 1</b> viết thư (20 phút), <b>Writing Task 2</b> bài luận (40 phút) và <b>Speaking</b> 3 phần (12 phút). Làm bài trước, nộp xong mới xem bài mẫu nhé.</p>
+ <div class="grid">${BT().map((t,i)=>{const st=b1status(t.id);return`<button class="lcard" data-i="${i}"><span class="lnum">B1</span><h3>${esc(t.title)}</h3><span class="vi">${esc(t.w2.type)}</span>
+ <span class="meta">${st.w1?"✓":"○"} Viết thư · ${st.w2?"✓":"○"} Bài luận · ${st.sp}/3 Nói</span><span class="pbar"><i style="width:${Math.round(((st.w1?1:0)+(st.w2?1:0)+st.sp/3)/3*100)}%"></i></span></button>`}).join("")}</div>
+ <h2 class="sec" style="margin-top:26px">Mẫu câu và dàn ý</h2><div class="gcard">${guideHtml(["w1","w2","p1","p2","p3"])}</div>`;
+ $("bk").onclick=()=>go({v:"home"});
+ app.querySelectorAll(".lcard").forEach(b=>b.onclick=()=>go({v:"b1t",i:+b.dataset.i,tab:"w1"}));
+}
+function guideHtml(keys){const g=G();return keys.map(k=>{const x=g[k];if(!x)return"";return`<details class="gd"><summary>${esc(x.title)}</summary>${x.steps?x.steps.map(s=>`<div class="ex"><div><b>${esc(s[0])}</b><br>${esc(s[1])}<em>${esc(s[2])}</em></div></div>`).join(""):""}${x.tips?`<ul>${x.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}${x.check?`<p><b>Tự kiểm tra trước khi nộp:</b></p><ul>${x.check.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}</details>`}).join("")}
+function b1test(){
+ const T=BT()[view.i];if(!T)return go({v:"b1"});const tabs=[["w1","Viết thư"],["w2","Bài luận"],["sp","Nói"]];
+ let body="";
+ if(view.tab==="w1"||view.tab==="w2"){const k=view.tab,W=T[k],d=b1d(T.id)[k]||{},mins=k==="w1"?20:40,tg=k==="w1"?"100–120":"250";
+  body=`<div class="gcard"><h3>${k==="w1"?"Writing Task 1: Viết thư":"Writing Task 2: Bài luận"}${W.type?` <span class="tagc">${esc(W.type)}</span>`:""}</h3>
+  <p class="prompt">${esc(W.prompt)}</p><p class="tip">${esc(W.vi)}</p>
+  <div class="qrow"><button class="btn ghost" id="say">🔊 Nghe đề</button><button class="btn ghost" id="tst">⏱ Bắt đầu ${mins} phút</button><span class="tmr" id="tm"></span></div>
+  <details class="gd"><summary>Gợi ý ý chính</summary><ul>${W.ideas.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>${guideHtml([k])}</div>
+  <div class="gcard"><label for="wt"><b>Bài làm của bạn</b></label><textarea id="wt" class="inp wta" rows="${k==="w1"?12:18}" placeholder="${k==="w1"?"Dear …,":"In recent years, …"}" ${d.done?"":""}>${esc(d.text||"")}</textarea>
+  <div class="qrow"><span class="meta" id="wn"></span><span style="flex:1"></span>${d.done?`<span class="meta" style="color:var(--ok)">✓ Đã nộp lúc ${esc(ago(d.done))}</span>`:""}<button class="btn" id="wsub">${d.done?"Nộp lại":"Nộp bài"}</button></div></div>
+  <div class="gcard" id="smp" ${d.done?"":"hidden"}><h3>Bài mẫu tham khảo</h3><p class="prompt">${esc(W.sample)}</p><p class="tip">${wc(W.sample)} từ. So sánh với bài của bạn: đã trả lời đủ ý chưa, có dùng từ nối không?</p></div>
+  ${d.done?"":`<button class="back" id="peek">Xem bài mẫu (nên làm bài trước)</button>`}`}
+ if(view.tab==="sp"){const P=T.sp,sp=b1d(T.id).sp||{},mk=(p)=>`<div class="qrow"><button class="btn ghost rec" data-p="${p}">🎙 Ghi âm</button><button class="btn ghost dn" data-p="${p}">${sp[p]?"✓ Đã luyện":"Đánh dấu đã luyện xong"}</button></div><div class="recs" id="r${p}"></div>`;
+  body=`<p class="tip">Bấm <b>Bắt đầu</b> để tính giờ như thi thật. Bấm <b>Ghi âm</b> để tự nghe lại phần nói của mình (bản ghi chỉ nằm trên máy bạn, không gửi đi đâu).</p>
+  <div class="gcard"><h3>Part 1: Social interaction (3 phút)</h3>${P.p1.map(tp=>`<p><b>${esc(tp.topic)}</b></p><ul class="qs">${tp.qs.map(q=>`<li><button class="say sm" data-say="${esc(q)}" aria-label="Nghe">${SPK}</button>${esc(q)}</li>`).join("")}</ul><details class="gd"><summary>Câu trả lời mẫu</summary><p>${esc(tp.sample)}</p></details>`).join("")}
+   <div class="qrow"><button class="btn ghost tmb" data-t="p1">⏱ Bắt đầu 3 phút</button><span class="tmr" id="tmp1"></span></div>${guideHtml(["p1"])}${mk("p1")}</div>
+  <div class="gcard"><h3>Part 2: Solution discussion (4 phút)</h3><p class="prompt">${esc(P.p2.situation)}</p><p><b>${esc(P.p2.q)}</b> <button class="say sm" data-say="${esc(P.p2.situation+" "+P.p2.q)}" aria-label="Nghe">${SPK}</button></p>
+   <div class="opts3">${P.p2.options.map(o=>`<span>${esc(o)}</span>`).join("")}</div>
+   <div class="qrow"><button class="btn ghost tmb" data-t="p2">⏱ Chuẩn bị 1 phút → nói 3 phút</button><span class="tmr" id="tmp2"></span></div>${guideHtml(["p2"])}<details class="gd"><summary>Bài nói mẫu</summary><p>${esc(P.p2.sample)}</p></details>${mk("p2")}</div>
+  <div class="gcard"><h3>Part 3: Topic development (5 phút)</h3><p class="prompt"><b>${esc(P.p3.topic)}</b> <button class="say sm" data-say="${esc(P.p3.topic)}" aria-label="Nghe">${SPK}</button></p>
+   <div class="mind"><b>${esc(P.p3.topic)}</b>${P.p3.ideas.map(o=>`<span>${esc(o)}</span>`).join("")}</div>
+   <p><b>Follow-up questions:</b></p><ul class="qs">${P.p3.follow.map(q=>`<li><button class="say sm" data-say="${esc(q)}" aria-label="Nghe">${SPK}</button>${esc(q)}</li>`).join("")}</ul>
+   <div class="qrow"><button class="btn ghost tmb" data-t="p3">⏱ Chuẩn bị 1 phút → nói 4 phút</button><span class="tmr" id="tmp3"></span></div>${guideHtml(["p3"])}<details class="gd"><summary>Bài nói mẫu</summary><p>${esc(P.p3.sample)}</p></details>${mk("p3")}</div>`}
+ app.innerHTML=`<div class="lhead"><button class="back" id="bk">← Các đề</button><h2>${esc(T.title)}</h2><span class="meta">Đề thi thử B1</span></div><nav class="tabs">${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===view.tab?"on":""}">${t[1]}</button>`).join("")}</nav>${body}`;
+ $("bk").onclick=()=>go({v:"b1"});
+ app.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go({v:"b1t",i:view.i,tab:b.dataset.t}));
+ app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say,.85));
+ if(view.tab==="w1"||view.tab==="w2"){const k=view.tab,W=T[k],ta=$("wt"),mins=k==="w1"?20:40,lo=k==="w1"?100:250;
+  const cnt=()=>{const n=wc(ta.value);$("wn").textContent=n+" từ (cần khoảng "+(k==="w1"?"100–120":"250")+")";$("wn").style.color=n>=lo?"var(--ok)":""};cnt();
+  ta.oninput=()=>{cnt();const d=b1d(T.id);d[k]={...(d[k]||{}),text:ta.value,words:wc(ta.value),ts:Date.now()};save()};
+  $("say").onclick=()=>say(W.prompt.replace(/\n/g," "),.85);
+  $("tst").onclick=()=>timer($("tm"),mins*60,"Còn lại");
+  $("wsub").onclick=()=>{const n=wc(ta.value);if(n<20)return toast("Bài viết còn ngắn quá, viết thêm nhé!");const d=b1d(T.id),first=!(d[k]&&d[k].done);d[k]={text:ta.value,words:n,ts:Date.now(),done:Date.now()};if(first)addXP(20);save();stopTimer();toast(first?"Đã nộp bài, +20 XP! Xem bài mẫu bên dưới nhé.":"Đã nộp lại bài.");render();setTimeout(()=>$("smp")&&$("smp").scrollIntoView({behavior:"smooth"}),100)};
+  if($("peek"))$("peek").onclick=()=>{$("smp").hidden=false;$("peek").remove()}}
+ if(view.tab==="sp"){
+  app.querySelectorAll(".tmb").forEach(b=>b.onclick=()=>{const p=b.dataset.t,el=$("tm"+p);if(p==="p1")timer(el,180,"Nói");else timer(el,60,"Chuẩn bị",()=>timer(el,p==="p2"?180:240,"Nói"))});
+  app.querySelectorAll(".rec").forEach(b=>b.onclick=()=>rec(b,$("r"+b.dataset.p)));
+  app.querySelectorAll(".dn").forEach(b=>b.onclick=()=>{const d=b1d(T.id);d.sp=d.sp||{};const first=!d.sp[b.dataset.p];d.sp[b.dataset.p]=Date.now();if(first)addXP(10);save();b.textContent="✓ Đã luyện";toast(first?"Giỏi lắm! +10 XP":"Đã cập nhật")})}
+}
+function b1admin(u){const tests=BT();if(!tests.length)return"";const b=u.b1||{};
+ return`<h2 class="sec" style="margin-top:24px">Đề thi thử B1</h2><p class="tip">Bấm vào bài viết để đọc bài học viên đã nộp.</p>${tests.map(t=>{const d=b[t.id]||{},sp=d.sp||{};const w=(k,l)=>{const x=d[k];return x&&x.text?`<details class="gd"><summary>${l}: ${x.done?"✓ đã nộp":"đang viết"} · ${x.words||wc(x.text)} từ${x.done?" · "+esc(ago(x.done)):""}</summary><p class="prompt">${esc(x.text)}</p></details>`:`<p class="meta">${l}: chưa làm</p>`};
+  return`<div class="lrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(t.title)}</b> <span class="meta">· Nói: ${["p1","p2","p3"].filter(p=>sp[p]).length}/3 phần</span></div>${w("w1","Viết thư")}${w("w2","Bài luận")}</div>`}).join("")}`}
 
 /* ======== Trang quản lý (chỉ admin) ======== */
 let USERS=[];
@@ -717,6 +802,7 @@ function auser(){
  app.innerHTML=`<div class="lhead"><button class="back" id="bk">← Danh sách</button><h2>${esc(u.name||"(chưa có tên)")}</h2><span class="meta">${esc(u.email||"")} · Hoạt động: ${esc(ago(u.updated))}</span></div>
  <div class="kpis"><div class="kpi"><b>${x.streak}</b><span>Chuỗi ngày hiện tại</span></div><div class="kpi"><b>${x.daysIn}</b><span>Tổng ngày đã điểm danh</span></div><div class="kpi"><b>${x.totalMin}</b><span>Tổng phút học</span></div><div class="kpi"><b>${x.done}/${LESSONS.length*10}</b><span>Bài tập về nhà · TB ${x.avg}%</span></div><div class="kpi"><b>${x.xp}</b><span>XP · mục tiêu ${u.goal||10} phút/ngày</span></div></div>
  <h2 class="sec">Điểm danh 5 tuần gần nhất</h2><p class="tip">Ô xanh là ngày đã điểm danh, số ′ là phút học trong ngày.</p><div class="cal">${cal}</div>
+ ${b1admin(u)}
  <h2 class="sec" style="margin-top:24px">Kết quả từng buổi học</h2><p class="tip">Mỗi ô là một bài tập về nhà (điểm cao nhất %). Xanh ≥ 80%, vàng 50–79%, cam dưới 50%, xám là chưa làm.</p>${rows}`;
  $("bk").onclick=()=>go({v:"admin"});
 }
