@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thanh học tiếng Anh</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#A51C1F">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Học tiếng Anh">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -629,7 +635,7 @@ function gate(){document.body.classList.add("locked");$("hi").hidden=$("out").hi
  </form>
  <p id="gerr" style="color:var(--bad);font-weight:700" role="alert"></p>
  ${INAPP?`<p class="tip">Muốn đăng nhập bằng Google: bấm <b>⋯</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b> (Chrome/Safari).</p>`:`<div class="or"><span>hoặc</span></div><button class="btn ghost gbtn" id="gin" type="button">${GICON}Đăng nhập bằng Google</button><p class="tip">Nút Google chạy tốt nhất trên laptop. Trên điện thoại nên dùng email và mật khẩu.</p>`}
- <p class="tip">Lần đầu: nhập email, đặt mật khẩu, bấm <b>Tạo tài khoản mới</b>. Lần sau chỉ cần <b>Đăng nhập</b>.</p></div>`;
+ <p class="tip">Lần đầu: nhập email, đặt mật khẩu, bấm <b>Tạo tài khoản mới</b>. Web sẽ tự nhớ đăng nhập, lần sau mở là vào học luôn (trừ khi bấm Đăng xuất).</p></div>`;
  const err=e=>{const c=e.code||"";$("gerr").textContent=(ERRS[c]||"Chưa đăng nhập được, thử lại nhé.")+(ERRS[c]?"":" (mã lỗi: "+(c||e.message)+")")};
  const val=()=>{const em=$("em").value.trim(),pw=$("pw").value;if(!/^\S+@\S+\.\S+$/.test(em)){$("gerr").textContent="Nhập đúng địa chỉ email nhé.";return null}if(pw.length<6){$("gerr").textContent="Mật khẩu cần ít nhất 6 ký tự.";return null}$("gerr").textContent="Đang xử lý…";return[em,pw]};
  $("ef").onsubmit=e=>{e.preventDefault();const v=val();if(v)AUTH.signInWithEmailAndPassword(v[0],v[1]).catch(err)};
@@ -642,7 +648,7 @@ function gate(){document.body.classList.add("locked");$("hi").hidden=$("out").hi
 function boot(){
  const cfg=window.FIREBASE_CONFIG;
  if(!cfg||!window.firebase){app.innerHTML='<div class="gate"><h2>Web chưa được cấu hình</h2><p>Chủ web cần điền cấu hình Firebase vào file firebase-config.js (xem hướng dẫn trong README).</p></div>';return}
- firebase.initializeApp(cfg);AUTH=firebase.auth();const fs=firebase.firestore();FS=fs;
+ firebase.initializeApp(cfg);AUTH=firebase.auth();try{AUTH.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{})}catch(e){}const fs=firebase.firestore();FS=fs;
  DB={doc:p=>fs.doc(p)};
  app.innerHTML='<div class="gate"><h2>Đang kiểm tra tài khoản…</h2></div>';
  $("out").onclick=async()=>{await flush();await AUTH.signOut()};
