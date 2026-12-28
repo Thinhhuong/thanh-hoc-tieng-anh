@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thanh học tiếng Anh</title>
+<title>Speak English with Hannie</title>
+<link rel="icon" type="image/png" href="hannie-48.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#A51C1F">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="hannie-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Học tiếng Anh">
+<meta name="apple-mobile-web-app-title" content="Hannie English">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1a1112);--card:light-dark(#fff,#291a1b);--soft:light-dark(#F4E6E6,#3a2324);--ink:light-dark(#2a1414,#f7ecec);--mute:light-dark(#7a5c5c,#c9aeae);--line:light-dark(#ecd3d3,#4f3233);--pink:#A51C1F;--pinkd:light-dark(#A51C1F,#ff9b9d);--sun:#F2C14E;--ok:#0ca678;--okbg:light-dark(#e6fcf5,#123a2f);--bad:#e8590c;--badbg:light-dark(#fff4e6,#3d2513)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Be Vietnam Pro",sans-serif;line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
@@ -64,7 +65,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <header class="top">
  <div class="wrap">
   <div class="bar">
-   <h1>Thanh học tiếng Anh</h1>
+   <h1>Speak English with Hannie</h1>
    <span class="chip" id="hi" hidden></span>
    <button class="chip" id="adm" hidden style="min-height:36px">Quản lý</button>
    <button class="chip" id="out" hidden style="min-height:36px">Đăng xuất</button>
@@ -95,6 +96,7 @@ main{padding:22px 0 60px}
 .daily{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:24px;padding:18px 20px;margin-bottom:26px}
 .daily h2{font-size:26px}.daily p{margin:2px 0 0;color:var(--mute)}
 .daily .btn{margin-inline-start:auto}
+.remind{flex-wrap:nowrap;align-items:flex-start}.remind>img{width:84px;height:84px;border-radius:20px;flex:none}.remind>div{flex:1}.remind .bub{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}.remind .bub::before{content:"";position:absolute;left:-9px;top:26px;width:14px;height:14px;background:inherit;border:solid var(--line);border-width:0 0 2px 2px;transform:rotate(45deg)}.remind h2{font-size:20px}.remind .btn{margin:12px 0 0}
 .sec{font-size:28px;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .lcard{text-align:start;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 var(--line)}
@@ -530,13 +532,15 @@ async function pushToggle(){const b=$("rmb");
  if(pushOn()){S.push[myTok()]={on:false,ts:Date.now()};save();toast("Đã tắt nhắc học trên máy này.");return render()}
  b.disabled=true;b.textContent="Đang bật…";
  try{if(await Notification.requestPermission()!=="granted"){toast("Máy đang chặn thông báo. Vào cài đặt trình duyệt, cho phép thông báo cho trang này nhé.");return}
-  setTok(await pushToken());toast("Đã bật! 21:00 chưa học sẽ được nhắc.")}
+  setTok(await pushToken());navigator.serviceWorker.ready.then(r=>r.showNotification("Hẹn bạn 21:00 nhé! 🎧",{body:"Bật nhắc học xong rồi. Tối nào bạn quên là mình gọi liền đó.",icon:"hannie-vui.png",badge:"hannie-badge.png",tag:"nhac-hoc"})).catch(()=>{});toast("Đã bật nhắc học trên máy này!")}
  catch(e){toast("Chưa bật được, thử lại nhé. ("+(e.code||e.message)+")")}
  finally{if(view.v==="home")render()}}
 async function pushRefresh(){if(!pushOn())return;try{const t=await pushToken();if(t&&t!==myTok())setTok(t)}catch(e){}}
 function remindBox(){
  const why=INAPP?"Mở trang này bằng Chrome hoặc Safari để bật được thông báo.":pushOK()?"":IOS?"Trên iPhone/iPad: mở bằng Safari, bấm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi mở app từ màn hình chính để bật.":"Trình duyệt này không hỗ trợ thông báo. Hãy dùng Chrome.";
- return`<section class="daily"><div><h2>Nhắc học 21:00</h2><p>${why||(pushOn()?"Đang bật trên máy này. Tối nào chưa học sẽ có thông báo.":"Bật để máy này nhắc bạn vào 21:00 nếu hôm đó chưa học.")}</p></div>${why?"":`<button class="btn ghost" id="rmb">${pushOn()?"Tắt nhắc":"Bật nhắc học"}</button>`}</section>`}
+ const on=!why&&pushOn(),d=D().in||D().xp>0,n=streak();
+ const [pic,h,p]=why?["ngu","Mình chưa gọi bạn được",why]:!on?["buon","Đừng để mình đợi một mình nha…","Bật nhắc học, 21:00 tối nào bạn quên là mình gọi liền."]:d?["vui","Hôm nay bạn học rồi, giỏi quá!",n>1?`Chuỗi ${n} ngày đang cháy 🔥 Tối nay mình không làm phiền đâu.`:"Tối nay mình không làm phiền đâu."]:["ngu","Mình đang đợi bạn đó","Đến 21:00 mà chưa thấy bạn là mình gọi nha."];
+ return`<section class="daily remind"><img src="hannie-${pic}.png" alt="" width="84" height="84"><div><div class="bub"><h2>${h}</h2><p>${p}</p></div>${why?"":`<button class="btn ${on?"ghost":""}" id="rmb">${on?"Tắt nhắc 21:00":"Bật nhắc học 21:00"}</button>`}</div></section>`}
 
 function home(){
  const latest=LESSONS[LESSONS.length-1];

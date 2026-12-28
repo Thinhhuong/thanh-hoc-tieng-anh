@@ -1,4 +1,4 @@
-# Thanh học tiếng Anh
+# Speak English with Hannie
 
 Web học tiếng Anh hằng ngày kiểu Duolingo: từ vựng bấm để nghe phát âm, trò chơi, 10 bài tập về nhà (mỗi bài khoảng 10 câu) cho mỗi buổi học, mục tiêu phút mỗi ngày, chuỗi ngày học và điểm danh.
 
@@ -41,6 +41,8 @@ Cài một lần:
 3. Thử: tab **Actions → Nhắc học 21:00 → Run workflow**.
 
 GitHub tự tắt lịch chạy nếu repo công khai không có cập nhật nào trong 60 ngày; khi đó vào tab Actions bấm **Enable workflow**.
+
+Lời nhắc nằm ở hàm `message` trong `scripts/nhac-hoc.mjs`, đổi theo chuỗi ngày và số ngày nghỉ.
 
 ## Đề thi thử B1
 Nội dung nằm trong `b1-data.js` (mảng `B1_TESTS`): Writing Task 1 (viết thư), Task 2 (bài luận), Speaking 3 phần, kèm bài mẫu và mẫu câu. Bài viết học viên nộp được lưu theo tài khoản và hiện trong trang Quản lý. Thêm đề mới: thêm phần tử vào cuối mảng, giữ nguyên `id` các đề cũ.

@@ -1,6 +1,6 @@
 {
-  "name": "Thanh học tiếng Anh",
-  "short_name": "Học tiếng Anh",
+  "name": "Speak English with Hannie",
+  "short_name": "Hannie English",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,7 +8,9 @@
   "theme_color": "#A51C1F",
   "lang": "vi",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+    {"src": "hannie-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "hannie-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "hannie-mask-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "hannie-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
