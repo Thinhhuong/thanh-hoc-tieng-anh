@@ -32,7 +32,7 @@ export async function run({sa,test=false,now=Date.now()}){
   let page="";
   do{
     const q=new URLSearchParams({pageSize:"100"});if(page)q.set("pageToken",page);
-    for(const f of["name","push","days.`"+day+"`"])q.append("mask.fieldPaths",f);
+    for(const f of["push","days.`"+day+"`"])q.append("mask.fieldPaths",f);
     const r=await call(`https://firestore.googleapis.com/v1/projects/${sa.project_id}/databases/(default)/documents/users?${q}`,{headers:H});
     if(!r.ok)throw new Error("Không đọc được dữ liệu học viên, mã "+r.status);
     users.push(...(r.b.documents||[]).map(d=>plain({mapValue:{fields:d.fields||{}}})));page=r.b.nextPageToken||"";
@@ -40,8 +40,7 @@ export async function run({sa,test=false,now=Date.now()}){
   const on=users.filter(u=>tokensOf(u).length),due=on.filter(u=>test||!studied((u.days||{})[day]));
   let sent=0,dead=0,fail=0;
   for(const u of due){
-    const who=String(u.name||"").trim().split(/\s+/).pop()||"Bạn";
-    const data={title:`${who} ơi, đến giờ học tiếng Anh rồi!`,body:test?"Đây là thông báo thử. Nhắc học đang hoạt động.":"Hôm nay chưa học bài nào. Vào học 5 phút để giữ chuỗi ngày nhé!"};
+    const data={title:"Đến giờ học tiếng Anh rồi!",body:test?"Đây là thông báo thử. Nhắc học đang hoạt động.":"Hôm nay chưa học bài nào. Vào học 5 phút để giữ chuỗi ngày nhé!"};
     for(const token of tokensOf(u)){
       const r=await call(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`,{method:"POST",headers:H,
         body:JSON.stringify({message:{token,data,webpush:{headers:{Urgency:"high",TTL:"7200"}}}})});
