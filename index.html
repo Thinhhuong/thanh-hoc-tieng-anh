@@ -29,6 +29,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js?v=3"></script>
 <script src="b1-data.js?v=1"></script>
 </head>
@@ -448,10 +449,11 @@ let NAME="bạn",ME={name:"",email:""},FS=null,IS_ADMIN=false;
 const ADMINS=["thinhhuong0116@gmail.com","vothingochuong101@gmail.com","vo.thi.ngoc.huong.101@gmail.com"];const N=t=>String(t).replace(/Thanh/g,NAME);
 const today=()=>dkey(new Date());
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const fresh=()=>({goal:10,xp:0,days:{},learned:{},best:{},b1:{}});
+const fresh=()=>({goal:10,xp:0,days:{},learned:{},best:{},b1:{},push:{}});
 let S=fresh(),UID=null,DB=null,ready=false,saveT=null,writing=false,dirty=false;
 const lkey=()=>"thanh-en-v1:"+UID, dpath=()=>"users/"+UID;
-function merge(a,b){const o={goal:b.goal||a.goal||10,xp:Math.max(a.xp||0,b.xp||0),days:{...a.days},learned:{...a.learned},best:{...a.best},b1:JSON.parse(JSON.stringify(a.b1||{}))};
+function merge(a,b){const o={goal:b.goal||a.goal||10,xp:Math.max(a.xp||0,b.xp||0),days:{...a.days},learned:{...a.learned},best:{...a.best},b1:JSON.parse(JSON.stringify(a.b1||{})),push:{...a.push}};
+ for(const k in b.push||{})if(!o.push[k]||(b.push[k].ts||0)>(o.push[k].ts||0))o.push[k]=b.push[k];
  for(const t in b.b1||{}){const x=o.b1[t]||(o.b1[t]={}),y=b.b1[t];for(const k of["w1","w2"])if(y[k]&&(!x[k]||(y[k].ts||0)>(x[k].ts||0)))x[k]=y[k];if(y.sp){x.sp=x.sp||{};for(const p in y.sp)x.sp[p]=Math.max(x.sp[p]||0,y.sp[p])}}
  for(const k in b.days||{}){const x=o.days[k]||{},y=b.days[k];o.days[k]={sec:Math.max(x.sec||0,y.sec||0),xp:Math.max(x.xp||0,y.xp||0),in:!!(x.in||y.in),goal:!!(x.goal||y.goal)}}
  for(const k in b.learned||{})o.learned[k]=[...new Set([...(o.learned[k]||[]),...b.learned[k]])];
@@ -516,14 +518,35 @@ let view={v:"home"};
 function go(v){stopTimer();stopRec();view=v;render();scrollTo({top:v.v==="home"?0:$("app").offsetTop-10,behavior:"smooth"});try{history.replaceState(null,"",v.v==="lesson"?"#"+v.id:location.pathname+location.search)}catch(e){}}
 function prog(L){const vs=vocabOf(L),l=(S.learned[L.id]||[]).length;let t=0;for(let i=0;i<10;i++)t+=S.best[L.id+"#"+i]||0;return Math.round(Math.min(1,l/(vs.length||1))*30+t/10*70)}
 
+/* ======== Nhắc học 21:00 (thông báo đẩy) ======== */
+const PKEY=()=>"thanh-en-push:"+UID;
+const myTok=()=>{try{return localStorage.getItem(PKEY())}catch(e){return null}};
+const pushOK=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+const pushOn=()=>{const t=myTok();return!!(t&&pushOK()&&Notification.permission==="granted"&&(S.push[t]||{}).on)};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+async function pushToken(){await navigator.serviceWorker.register("sw.js");const reg=await navigator.serviceWorker.ready;return firebase.messaging().getToken({serviceWorkerRegistration:reg})}
+function setTok(t){const o=myTok();if(o&&o!==t&&S.push[o])S.push[o]={on:false,ts:Date.now()};S.push[t]={on:true,ts:Date.now()};try{localStorage.setItem(PKEY(),t)}catch(e){}save()}
+async function pushToggle(){const b=$("rmb");
+ if(pushOn()){S.push[myTok()]={on:false,ts:Date.now()};save();toast("Đã tắt nhắc học trên máy này.");return render()}
+ b.disabled=true;b.textContent="Đang bật…";
+ try{if(await Notification.requestPermission()!=="granted"){toast("Máy đang chặn thông báo. Vào cài đặt trình duyệt, cho phép thông báo cho trang này nhé.");return}
+  setTok(await pushToken());toast("Đã bật! 21:00 chưa học sẽ được nhắc.")}
+ catch(e){toast("Chưa bật được, thử lại nhé. ("+(e.code||e.message)+")")}
+ finally{if(view.v==="home")render()}}
+async function pushRefresh(){if(!pushOn())return;try{const t=await pushToken();if(t&&t!==myTok())setTok(t)}catch(e){}}
+function remindBox(){
+ const why=INAPP?"Mở trang này bằng Chrome hoặc Safari để bật được thông báo.":pushOK()?"":IOS?"Trên iPhone/iPad: mở bằng Safari, bấm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi mở app từ màn hình chính để bật.":"Trình duyệt này không hỗ trợ thông báo. Hãy dùng Chrome.";
+ return`<section class="daily"><div><h2>Nhắc học 21:00</h2><p>${why||(pushOn()?"Đang bật trên máy này. Tối nào chưa học sẽ có thông báo.":"Bật để máy này nhắc bạn vào 21:00 nếu hôm đó chưa học.")}</p></div>${why?"":`<button class="btn ghost" id="rmb">${pushOn()?"Tắt nhắc":"Bật nhắc học"}</button>`}</section>`}
+
 function home(){
  const latest=LESSONS[LESSONS.length-1];
  app.innerHTML=`<section class="daily b1c"><div><h2>Đề thi thử B1</h2><p>${(window.B1_TESTS||[]).length} đề: Viết thư, Bài luận và Nói 3 phần, có bấm giờ và bài mẫu.</p></div><button class="btn" id="b1go">Vào luyện đề</button></section>
  <section class="daily"><div><h2>Bài tập hôm nay</h2><p>10 câu trộn từ bài mới nhất và các bài cũ — khoảng 5 phút.</p></div><button class="btn" id="dq">Bắt đầu học</button></section>
+ ${remindBox()}
  <h2 class="sec">Các bài học</h2>
  <div class="grid">${LESSONS.map((L,i)=>{const p=prog(L);return`<button class="lcard" data-i="${i}"><span class="lnum">${esc(L.n)}</span><h3>${esc(L.title)}</h3><span class="vi">${esc(L.vi)}</span><span class="meta">${vocabOf(L).length} từ vựng · 10 bài tập về nhà</span><span class="pbar"><i style="width:${p}%"></i></span><span class="meta">Tiến độ ${p}%</span></button>`}).join("")}</div>`;
  $("dq").onclick=()=>{const qs=[...pick(latest.ex,4).map(q=>mk(q,latest))];shuffle(LESSONS).slice(0,3).forEach(L=>qs.push(mk(pick(L.ex,1)[0],L)));qs.push(...gen(vocabOf(latest).length?vocabOf(latest):ALLV,3));quiz(shuffle(qs).slice(0,10),"Bài tập hôm nay",null)};
- $("b1go").onclick=()=>go({v:"b1"});
+ $("b1go").onclick=()=>go({v:"b1"});if($("rmb"))$("rmb").onclick=pushToggle;
  app.querySelectorAll(".lcard").forEach(b=>b.onclick=()=>go({v:"lesson",id:LESSONS[b.dataset.i].id,tab:"vocab"}));
 }
 
@@ -799,7 +822,7 @@ function auser(){
  const u=USERS[view.i];if(!u)return go({v:"admin"});const x=stats(u),D=u.days||{};
  let cal="";const W=["CN","T2","T3","T4","T5","T6","T7"];for(let i=34;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const e=D[dkey(d)]||{};cal+=`<div class="${e.in?"on":""}" title="${dkey(d)}"><b>${d.getDate()}/${d.getMonth()+1}</b>${W[d.getDay()]}<br>${e.sec?mins(e.sec)+"′":""}</div>`}
  const rows=LESSONS.map(L=>{const vs=vocabOf(L),l=((u.learned||{})[L.id]||[]).length;return`<div class="lrow"><div><b>${esc(L.n)}: ${esc(L.title)}</b><small style="display:block;color:var(--mute)">Từ vựng đã mở: ${l}/${vs.length}</small></div><div class="cells">${Array.from({length:10},(_,i)=>{const b=(u.best||{})[L.id+"#"+i];return b==null?`<i title="Bài ${i+1}: chưa làm">${i+1}</i>`:`<i class="${b>=.8?"ok":b>=.5?"mid":"low"}" title="Bài ${i+1}: ${Math.round(b*100)}%">${Math.round(b*100)}</i>`}).join("")}</div></div>`}).join("");
- app.innerHTML=`<div class="lhead"><button class="back" id="bk">← Danh sách</button><h2>${esc(u.name||"(chưa có tên)")}</h2><span class="meta">${esc(u.email||"")} · Hoạt động: ${esc(ago(u.updated))}</span></div>
+ app.innerHTML=`<div class="lhead"><button class="back" id="bk">← Danh sách</button><h2>${esc(u.name||"(chưa có tên)")}</h2><span class="meta">${esc(u.email||"")} · Hoạt động: ${esc(ago(u.updated))} · Nhắc 21:00: ${Object.values(u.push||{}).some(p=>p.on)?"đã bật":"chưa bật"}</span></div>
  <div class="kpis"><div class="kpi"><b>${x.streak}</b><span>Chuỗi ngày hiện tại</span></div><div class="kpi"><b>${x.daysIn}</b><span>Tổng ngày đã điểm danh</span></div><div class="kpi"><b>${x.totalMin}</b><span>Tổng phút học</span></div><div class="kpi"><b>${x.done}/${LESSONS.length*10}</b><span>Bài tập về nhà · TB ${x.avg}%</span></div><div class="kpi"><b>${x.xp}</b><span>XP · mục tiêu ${u.goal||10} phút/ngày</span></div></div>
  <h2 class="sec">Điểm danh 5 tuần gần nhất</h2><p class="tip">Ô xanh là ngày đã điểm danh, số ′ là phút học trong ngày.</p><div class="cal">${cal}</div>
  ${b1admin(u)}
@@ -837,7 +860,7 @@ function boot(){
  firebase.initializeApp(cfg);AUTH=firebase.auth();try{AUTH.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{})}catch(e){}const fs=firebase.firestore();FS=fs;
  DB={doc:p=>fs.doc(p)};
  app.innerHTML='<div class="gate"><h2>Đang kiểm tra tài khoản…</h2></div>';
- $("out").onclick=async()=>{await flush();await AUTH.signOut()};
+ $("out").onclick=async()=>{const t=myTok();if(t&&S.push[t]){S.push[t]={on:false,ts:Date.now()};save()}await flush();await AUTH.signOut()};
  AUTH.onAuthStateChanged(async u=>{
   if(!u){$("adm").hidden=true;IS_ADMIN=false;UID=null;ready=false;S=fresh();NAME="bạn";return gate()}
   UID=u.uid;ready=false;S=fresh();ME={name:u.displayName||(u.email||"").split("@")[0],email:(u.email||"").toLowerCase()};IS_ADMIN=ADMINS.includes(ME.email);$("adm").hidden=!IS_ADMIN;
@@ -848,7 +871,7 @@ function boot(){
    if(snap){if(snap.exists)S=merge(S,snap.data());if(snap.exists||!snap.metadata.fromCache)ready=true}}catch(e){toast("Không tải được tiến độ: "+(e.code||e.message))}
   document.body.classList.remove("locked");
   const h=location.hash.slice(1);view=LESSONS.some(L=>L.id===h)?{v:"lesson",id:h,tab:"vocab"}:{v:"home"};
-  quote();head();render();save();
+  quote();head();render();save();pushRefresh();
  });
 }
 boot();

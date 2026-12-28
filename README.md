@@ -32,6 +32,16 @@ Mỗi người đăng nhập bằng email + mật khẩu (chạy trên mọi đi
 Đăng nhập bằng email admin sẽ thấy nút **Quản lý** ở đầu trang: danh sách học viên, chuỗi ngày, điểm danh hôm nay, số phút học, điểm từng bài tập về nhà và lịch điểm danh 5 tuần.
 Danh sách email admin nằm ở 2 chỗ, phải sửa cả hai: biến `ADMINS` trong `index.html` và luật trong `firestore.rules` (dán lại vào Firestore → Rules → Publish).
 
+## Nhắc học 21:00
+Học viên bấm **Bật nhắc học** ở trang chủ trên thiết bị của mình (iPhone/iPad phải thêm trang vào màn hình chính trước). Mỗi tối, `.github/workflows/nhac-hoc.yml` chạy `scripts/nhac-hoc.mjs`: ai đã bật mà hôm đó chưa học (chưa điểm danh, chưa có XP, học dưới 1 phút) sẽ nhận thông báo.
+
+Cài một lần:
+1. Firebase → **Project settings → Service accounts → Generate new private key** → tải file JSON. File này là chìa khoá bí mật: không gửi cho ai, không đưa lên GitHub dưới dạng file.
+2. GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret** → tên `FIREBASE_SERVICE_ACCOUNT`, dán toàn bộ nội dung file JSON → **Add secret**, rồi xoá file đã tải.
+3. Thử: tab **Actions → Nhắc học 21:00 → Run workflow**.
+
+GitHub tự tắt lịch chạy nếu repo công khai không có cập nhật nào trong 60 ngày; khi đó vào tab Actions bấm **Enable workflow**.
+
 ## Đề thi thử B1
 Nội dung nằm trong `b1-data.js` (mảng `B1_TESTS`): Writing Task 1 (viết thư), Task 2 (bài luận), Speaking 3 phần, kèm bài mẫu và mẫu câu. Bài viết học viên nộp được lưu theo tài khoản và hiện trong trang Quản lý. Thêm đề mới: thêm phần tử vào cuối mảng, giữ nguyên `id` các đề cũ.
 

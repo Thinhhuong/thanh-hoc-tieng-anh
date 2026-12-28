@@ -1,0 +1,24 @@
+name: Nhắc học 21:00
+on:
+  schedule:
+    - cron: "47 12 * * *" # 19:47 giờ Việt Nam, sau đó script chờ đến 21:00
+  workflow_dispatch:
+    inputs:
+      thu:
+        description: "Gửi thông báo thử tới mọi thiết bị đã bật, kể cả người đã học hôm nay"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency: nhac-hoc-${{ github.event_name }}
+jobs:
+  nhac:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/nhac-hoc.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          HEN_GIO: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          THU: ${{ inputs.thu }}
