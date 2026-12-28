@@ -7,7 +7,7 @@ service cloud.firestore {
       // Admin (cô giáo) được xem tiến độ của tất cả học viên, nhưng không sửa.
       allow read: if request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['thinhhuong0116@gmail.com', 'vothingochuong101@gmail.com'];
+        && request.auth.token.email.lower() in ['thinhhuong0116@gmail.com', 'vothingochuong101@gmail.com', 'vo.thi.ngoc.huong.101@gmail.com'];
     }
   }
 }
